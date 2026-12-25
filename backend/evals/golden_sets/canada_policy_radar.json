@@ -1,0 +1,17 @@
+{
+  "watch_topic": "artificial intelligence data privacy",
+  "documents": [
+    {
+      "id": "cap1",
+      "title": "Bill C-27 Digital Charter Implementation Act (AIDA)",
+      "raw_text": "Enacts the Artificial Intelligence and Data Act regulating high-impact AI systems and consumer privacy across Canada.",
+      "expected_relevant": true
+    },
+    {
+      "id": "cap2",
+      "title": "Bill S-210 National Lighthouse Preservation Act",
+      "raw_text": "Legislation designating historic maritime lighthouses on the Atlantic coast as protected heritage sites.",
+      "expected_relevant": false
+    }
+  ]
+}

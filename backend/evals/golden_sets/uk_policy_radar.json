@@ -1,0 +1,23 @@
+{
+  "watch_topic": "artificial intelligence regulation",
+  "documents": [
+    {
+      "id": "ukp1",
+      "title": "Artificial Intelligence (Regulation) Bill [HL]",
+      "raw_text": "A Bill to establish an AI Authority in the United Kingdom to coordinate regulatory oversight across Ofcom, ICO, and the CMA.",
+      "expected_relevant": true
+    },
+    {
+      "id": "ukp2",
+      "title": "Online Safety Act Implementation Statutory Instrument",
+      "raw_text": "Statutory instrument conferring powers on Ofcom to enforce algorithmic risk assessment obligations on large digital platforms.",
+      "expected_relevant": true
+    },
+    {
+      "id": "ukp3",
+      "title": "Local Government Parish Boundary Order 2026",
+      "raw_text": "An order modifying electoral parish ward boundaries in Yorkshire.",
+      "expected_relevant": false
+    }
+  ]
+}

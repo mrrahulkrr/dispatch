@@ -1,0 +1,17 @@
+{
+  "watch_topic": "EU AI Act",
+  "documents": [
+    {
+      "id": "eup1",
+      "title": "Regulation (EU) 2024/1689 - Artificial Intelligence Act",
+      "raw_text": "Official Journal regulation laying down harmonised rules on artificial intelligence, general-purpose AI model obligations, and prohibited AI practices.",
+      "expected_relevant": true
+    },
+    {
+      "id": "eup2",
+      "title": "Commission Implementing Regulation on Olive Oil Marketing Standards",
+      "raw_text": "Regulation establishing agricultural grading and labelling standards for extra virgin olive oil imports.",
+      "expected_relevant": false
+    }
+  ]
+}

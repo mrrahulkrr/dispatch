@@ -1,1 +1,23 @@
-[]
+{
+  "watch_topic": "artificial intelligence",
+  "documents": [
+    {
+      "id": "stmt1",
+      "title": "Executive Order on Safe, Secure, and Trustworthy Artificial Intelligence",
+      "raw_text": "White House Executive Order directing NIST and federal agencies to establish safety standards and red-teaming reporting requirements for frontier AI models.",
+      "expected_relevant": true
+    },
+    {
+      "id": "stmt2",
+      "title": "Presidential Memorandum on Advancing AI in National Security",
+      "raw_text": "National Security Memorandum establishing governance guardrails and interagency coordination for deploying artificial intelligence across defense and intelligence agencies.",
+      "expected_relevant": true
+    },
+    {
+      "id": "stmt3",
+      "title": "Proclamation on National Maritime Heritage Week",
+      "raw_text": "Presidential proclamation honoring maritime workers, coastal ports, and historic vessels across the United States.",
+      "expected_relevant": false
+    }
+  ]
+}

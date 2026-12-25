@@ -1,0 +1,17 @@
+{
+  "watch_topic": "fintech acquisitions",
+  "documents": [
+    {
+      "id": "ukm1",
+      "title": "Monzo Bank Limited - Notice of Acquisition of Significant Control",
+      "raw_text": "Companies House filing confirming institutional equity stake acquisition exceeding 25% voting rights and director appointment.",
+      "expected_relevant": true
+    },
+    {
+      "id": "ukm2",
+      "title": "Revolut Ltd - Annual Confirmation Statement",
+      "raw_text": "Standard annual Companies House confirmation statement reporting no material changes to share capital or PSC register.",
+      "expected_relevant": false
+    }
+  ]
+}

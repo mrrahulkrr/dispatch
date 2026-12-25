@@ -1,4 +1,3 @@
-import httpx
 from .utils import get_async_client
 from typing import Dict, Any
 import xml.etree.ElementTree as ET

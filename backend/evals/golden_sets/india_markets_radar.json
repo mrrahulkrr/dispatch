@@ -1,0 +1,17 @@
+{
+  "watch_topic": "TCS acquisition earnings",
+  "documents": [
+    {
+      "id": "inm1",
+      "title": "TCS - Outcome of Board Meeting & Q4 Financial Results",
+      "raw_text": "Tata Consultancy Services Limited announces audited financial results under Regulation 33 along with an acquisition in enterprise cloud AI.",
+      "expected_relevant": true
+    },
+    {
+      "id": "inm2",
+      "title": "INFY - Closure of Trading Window Notice",
+      "raw_text": "Routine quarterly notice regarding closure of trading window for designated persons ahead of board meeting.",
+      "expected_relevant": false
+    }
+  ]
+}

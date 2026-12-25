@@ -1,6 +1,5 @@
-import httpx
 from .utils import get_async_client
-from typing import Optional, Dict, Any
+from typing import Dict, Any
 
 async def search_uk_bills(query: str, current_only: bool = True) -> Dict[str, Any]:
     """Search UK Parliament Bills by keyword.
