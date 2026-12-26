@@ -22,6 +22,7 @@ interface RegionContextValue {
   setRegion: (code: string) => void;
   regions: RegionInfo[];
   health: HealthStatus | null;
+  healthChecked: boolean;
   pendingCount: number;
   refreshPendingCount: () => Promise<void>;
 }
@@ -31,6 +32,7 @@ const RegionContext = createContext<RegionContextValue>({
   setRegion: () => {},
   regions: FALLBACK_REGIONS,
   health: null,
+  healthChecked: false,
   pendingCount: 0,
   refreshPendingCount: async () => {},
 });
@@ -39,6 +41,7 @@ export function RegionProvider({ children }: { children: React.ReactNode }) {
   const [region, setRegionState] = useState<string>('US');
   const [regions, setRegions] = useState<RegionInfo[]>(FALLBACK_REGIONS);
   const [health, setHealth] = useState<HealthStatus | null>(null);
+  const [healthChecked, setHealthChecked] = useState<boolean>(false);
   const [pendingCount, setPendingCount] = useState<number>(0);
 
   const refreshPendingCount = useCallback(async () => {
@@ -55,7 +58,10 @@ export function RegionProvider({ children }: { children: React.ReactNode }) {
     fetchRegions().then((data) => {
       if (data.length > 0) setRegions(data);
     });
-    fetchHealth().then(setHealth);
+    fetchHealth().then((status) => {
+      setHealth(status);
+      setHealthChecked(true);
+    });
     fetchPendingDrafts().then((drafts) => setPendingCount(drafts.length));
 
     const interval = setInterval(() => {
@@ -73,7 +79,7 @@ export function RegionProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <RegionContext.Provider
-      value={{ region, setRegion, regions, health, pendingCount, refreshPendingCount }}
+      value={{ region, setRegion, regions, health, healthChecked, pendingCount, refreshPendingCount }}
     >
       {children}
     </RegionContext.Provider>
