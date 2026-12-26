@@ -4,92 +4,125 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@theme {
-  --font-sans: var(--font-geist-sans);
-  --font-serif: var(--font-fraunces);
-  --font-mono: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-geist-sans), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-success: var(--success);
-  --color-success-foreground: var(--success-foreground);
-  --color-border: var(--border);
-  --color-border-strong: var(--border-strong);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-mark: var(--mark);
-  --color-mark-foreground: var(--mark-foreground);
-  --color-ink-well: var(--ink-well);
-  --color-danger-bright: var(--danger-bright);
+  --color-background: var(--dx-bg);
+  --color-foreground: var(--dx-ink);
+  --color-card: var(--dx-surface);
+  --color-card-foreground: var(--dx-ink);
+  --color-popover: var(--dx-surface);
+  --color-popover-foreground: var(--dx-ink);
+  --color-primary: var(--dx-forest);
+  --color-primary-foreground: var(--dx-on-forest);
+  --color-secondary: var(--dx-tint);
+  --color-secondary-foreground: var(--dx-forest-deep);
+  --color-muted: var(--dx-well);
+  --color-muted-foreground: var(--dx-ink-soft);
+  --color-accent: var(--dx-tint);
+  --color-accent-foreground: var(--dx-forest-deep);
+  --color-destructive: var(--dx-rust);
+  --color-destructive-foreground: var(--dx-on-rust);
+  --color-success: var(--dx-forest);
+  --color-success-foreground: var(--dx-on-forest);
+  --color-border: var(--dx-line);
+  --color-border-strong: var(--dx-line-strong);
+  --color-input: var(--dx-field-line);
+  --color-ring: var(--dx-forest);
+  --color-sidebar: var(--dx-surface);
+  --color-sidebar-foreground: var(--dx-ink);
+  --color-sidebar-primary: var(--dx-forest);
+  --color-sidebar-primary-foreground: var(--dx-on-forest);
+  --color-sidebar-accent: var(--dx-tint);
+  --color-sidebar-accent-foreground: var(--dx-forest-deep);
+  --color-sidebar-border: var(--dx-line);
+  --color-sidebar-ring: var(--dx-forest);
+  --color-mark: var(--dx-sun);
+  --color-mark-foreground: var(--dx-on-sun);
+  --color-ink-well: var(--dx-well);
+  --color-well: var(--dx-well);
+  --color-tint: var(--dx-tint);
+  --color-tint-strong: var(--dx-tint-strong);
+  --color-rust-tint: var(--dx-rust-tint);
+  --color-danger-bright: var(--dx-rust);
 
   --radius-lg: var(--radius);
-  --radius-md: calc(var(--radius) - 0.5px);
-  --radius-sm: max(0px, calc(var(--radius) - 1px));
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-sm: calc(var(--radius) - 8px);
 }
 
 /*
- * "Verification ledger" palette: ink on paper stock.
- * Red pencil = accents, instructions and rejections.
- * Highlighter = verified / approved / selected evidence.
+ * "Daylight desk" palette: a pale mint canvas, white cards, deep pine ink.
+ * Emerald (forest) = act, choose, connect. Sun yellow = checked against the source.
+ * Rust = something needs attention.
+ *
+ * Colors are read through the --dx-* names mapped above, never through the
+ * legacy shadcn names, so an external theme override on `--background` or
+ * `--card` can no longer repaint the app with an old navy palette.
  */
 :root {
-  --radius: 2px;
-  --background: #efece3;
-  --foreground: #17191b;
-  --card: #f9f7f0;
-  --card-foreground: #17191b;
-  --popover: #fbf9f3;
-  --popover-foreground: #17191b;
-  --primary: #b0321d;
-  --primary-foreground: #fcf6f0;
-  --secondary: #e4e0d4;
-  --secondary-foreground: #17191b;
-  --muted: #e6e2d6;
-  --muted-foreground: #5d5c54;
-  --accent: #e9e5d9;
-  --accent-foreground: #17191b;
-  --destructive: #b0321d;
-  --destructive-foreground: #fcf6f0;
-  --success: #1d5a44;
-  --success-foreground: #f4faf6;
-  --mark: #f6e14e;
-  --mark-foreground: #17191b;
-  --border: rgba(23, 25, 27, 0.15);
-  --border-strong: rgba(23, 25, 27, 0.42);
-  --input: rgba(23, 25, 27, 0.3);
-  --ring: #b0321d;
-  --sidebar: #141618;
-  --sidebar-foreground: #ece9df;
-  --sidebar-primary: #f6e14e;
-  --sidebar-primary-foreground: #17191b;
-  --sidebar-accent: rgba(236, 233, 223, 0.08);
-  --sidebar-accent-foreground: #faf8f1;
-  --sidebar-border: rgba(236, 233, 223, 0.14);
-  --sidebar-ring: #f6e14e;
-  --ink-well: #e7e4d8;
-  --danger-bright: #f0654f;
+  --radius: 1rem;
+  color-scheme: light;
+
+  --dx-bg: #f0f6f1;
+  --dx-surface: #ffffff;
+  --dx-well: #f2f7f3;
+  --dx-ink: #132521;
+  --dx-ink-soft: #4d635b;
+  --dx-line: #d9e7de;
+  --dx-line-strong: #aec9bc;
+  --dx-field-line: #a7c3b6;
+
+  --dx-forest: #0c7560;
+  --dx-forest-deep: #075c4b;
+  --dx-tint: #e3f2eb;
+  --dx-tint-strong: #c8e6da;
+  --dx-on-forest: #f7fffb;
+
+  --dx-sun: #ffd75e;
+  --dx-on-sun: #1d2208;
+
+  --dx-rust: #a93c27;
+  --dx-rust-tint: #fbeae4;
+  --dx-on-rust: #fff8f5;
+
+  /* Legacy shadcn token names, kept only so design tools can read the palette. */
+  --background: var(--dx-bg);
+  --foreground: var(--dx-ink);
+  --card: var(--dx-surface);
+  --card-foreground: var(--dx-ink);
+  --popover: var(--dx-surface);
+  --popover-foreground: var(--dx-ink);
+  --primary: var(--dx-forest);
+  --primary-foreground: var(--dx-on-forest);
+  --secondary: var(--dx-tint);
+  --secondary-foreground: var(--dx-forest-deep);
+  --muted: var(--dx-well);
+  --muted-foreground: var(--dx-ink-soft);
+  --accent: var(--dx-tint);
+  --accent-foreground: var(--dx-forest-deep);
+  --destructive: var(--dx-rust);
+  --destructive-foreground: var(--dx-on-rust);
+  --success: var(--dx-forest);
+  --success-foreground: var(--dx-on-forest);
+  --mark: var(--dx-sun);
+  --mark-foreground: var(--dx-on-sun);
+  --border: var(--dx-line);
+  --border-strong: var(--dx-line-strong);
+  --input: var(--dx-field-line);
+  --ring: var(--dx-forest);
+  --sidebar: var(--dx-surface);
+  --sidebar-foreground: var(--dx-ink);
+  --sidebar-primary: var(--dx-forest);
+  --sidebar-primary-foreground: var(--dx-on-forest);
+  --sidebar-accent: var(--dx-tint);
+  --sidebar-accent-foreground: var(--dx-forest-deep);
+  --sidebar-border: var(--dx-line);
+  --sidebar-ring: var(--dx-forest);
+  --ink-well: var(--dx-well);
+  --danger-bright: var(--dx-rust);
 }
 
 @layer base {
@@ -98,35 +131,41 @@
   }
   html {
     @apply bg-background font-sans;
+    color-scheme: light;
   }
   body {
     @apply bg-background font-sans text-foreground antialiased;
+    /* Pinned so an injected host style can't flip the canvas back to navy. */
+    background-color: var(--dx-bg) !important;
+    color: var(--dx-ink) !important;
   }
   h1,
   h2,
   h3,
   h4 {
-    @apply font-serif;
-    font-weight: 500;
+    @apply font-display;
+    font-weight: 600;
+    letter-spacing: -0.02em;
   }
   button:not(:disabled) {
     cursor: pointer;
   }
   input[type="checkbox"],
   input[type="radio"] {
-    accent-color: var(--foreground);
+    accent-color: var(--dx-forest);
   }
   ::selection {
-    background: var(--mark);
-    color: var(--mark-foreground);
+    background: var(--dx-sun);
+    color: var(--dx-on-sun);
   }
 }
 
 @layer components {
   .panel {
-    background-color: var(--card);
-    border: 1px solid var(--border);
+    background-color: var(--dx-surface);
+    border: 1px solid var(--dx-line);
     border-radius: var(--radius);
+    box-shadow: 0 1px 2px rgba(19, 37, 33, 0.04);
   }
 
   .panel-head {
@@ -134,83 +173,62 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    padding: 0.65rem 1.1rem;
-    border-bottom: 1px solid var(--border);
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    font-weight: 500;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--muted-foreground);
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid var(--dx-line);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--dx-ink-soft);
   }
 
   .kicker {
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    font-weight: 600;
-    line-height: 1.3;
-    letter-spacing: 0.18em;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--primary);
+    color: var(--dx-forest);
   }
   .kicker::before {
     content: "";
-    display: inline-block;
-    width: 0.4rem;
-    height: 0.4rem;
-    margin-right: 0.5rem;
-    vertical-align: 0.1em;
-    background-color: currentColor;
+    width: 0.45rem;
+    height: 0.45rem;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background-color: var(--dx-sun);
+    box-shadow: 0 0 0 1px rgba(19, 37, 33, 0.14);
   }
 
   .field {
     width: 100%;
-    background-color: var(--popover);
-    border: 1px solid var(--input);
-    border-radius: var(--radius);
-    padding: 0.58rem 0.75rem;
-    font-size: 0.875rem;
-    line-height: 1.4;
-    color: var(--foreground);
+    background-color: var(--dx-surface);
+    border: 1px solid var(--dx-field-line);
+    border-radius: calc(var(--radius) - 4px);
+    padding: 0.65rem 0.9rem;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: var(--dx-ink);
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
   .field:focus {
     outline: none;
-    border-color: var(--foreground);
-    box-shadow: 0 0 0 2px color-mix(in oklab, var(--mark) 85%, transparent);
+    border-color: var(--dx-forest);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--dx-forest) 18%, transparent);
   }
   .field::placeholder {
-    color: color-mix(in oklab, var(--muted-foreground) 72%, transparent);
+    color: color-mix(in oklab, var(--dx-ink-soft) 62%, transparent);
   }
   .field:disabled {
     opacity: 0.55;
   }
   select.field option {
-    background-color: var(--popover);
-    color: var(--foreground);
+    background-color: var(--dx-surface);
+    color: var(--dx-ink);
   }
   textarea.field {
     resize: vertical;
-  }
-
-  .field-dark {
-    width: 100%;
-    background-color: rgba(236, 233, 223, 0.06);
-    border: 1px solid var(--sidebar-border);
-    border-radius: var(--radius);
-    padding: 0.5rem 0.7rem;
-    font-size: 13px;
-    line-height: 1.4;
-    color: var(--sidebar-foreground);
-    transition: border-color 0.15s ease;
-  }
-  .field-dark:focus {
-    outline: none;
-    border-color: var(--sidebar-primary);
-  }
-  select.field-dark option {
-    background-color: var(--sidebar);
-    color: var(--sidebar-foreground);
   }
 
   .btn {
@@ -219,96 +237,140 @@
     justify-content: center;
     gap: 0.45rem;
     border: 1px solid transparent;
-    border-radius: var(--radius);
-    padding: 0.58rem 0.95rem;
-    font-size: 0.8125rem;
+    border-radius: 999px;
+    padding: 0.6rem 1.15rem;
+    font-size: 0.84rem;
     font-weight: 600;
     line-height: 1.2;
     white-space: nowrap;
-    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease,
+      box-shadow 0.15s ease;
   }
   .btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
   }
   .btn:focus-visible {
-    outline: 2px solid var(--ring);
+    outline: 2px solid var(--dx-forest);
     outline-offset: 2px;
   }
   .btn-sm {
-    padding: 0.38rem 0.68rem;
-    font-size: 0.75rem;
+    padding: 0.4rem 0.8rem;
+    font-size: 0.78rem;
   }
   .btn-primary {
-    background-color: var(--primary);
-    border-color: var(--primary);
-    color: var(--primary-foreground);
+    background-color: var(--dx-forest);
+    border-color: var(--dx-forest);
+    color: var(--dx-on-forest);
+    box-shadow: 0 8px 18px -10px rgba(12, 117, 96, 0.7);
   }
   .btn-primary:hover:not(:disabled) {
-    background-color: #96291a;
-    border-color: #96291a;
+    background-color: var(--dx-forest-deep);
+    border-color: var(--dx-forest-deep);
   }
   .btn-outline {
-    border-color: var(--border-strong);
-    color: var(--foreground);
+    background-color: var(--dx-surface);
+    border-color: var(--dx-line-strong);
+    color: var(--dx-ink);
   }
   .btn-outline:hover:not(:disabled) {
-    background-color: var(--foreground);
-    border-color: var(--foreground);
-    color: var(--background);
+    background-color: var(--dx-tint);
+    border-color: var(--dx-forest);
+    color: var(--dx-forest-deep);
   }
   .btn-ghost {
-    color: var(--muted-foreground);
+    color: var(--dx-ink-soft);
   }
   .btn-ghost:hover:not(:disabled) {
-    color: var(--foreground);
-    background-color: var(--secondary);
+    color: var(--dx-forest-deep);
+    background-color: var(--dx-tint);
   }
   .btn-success {
-    background-color: var(--mark);
-    border-color: color-mix(in oklab, var(--mark-foreground) 28%, transparent);
-    color: var(--mark-foreground);
+    background-color: var(--dx-forest);
+    border-color: var(--dx-forest);
+    color: var(--dx-on-forest);
   }
   .btn-success:hover:not(:disabled) {
-    background-color: #eed83f;
+    background-color: var(--dx-forest-deep);
   }
   .btn-danger {
-    border-color: color-mix(in oklab, var(--destructive) 50%, transparent);
-    color: var(--destructive);
+    background-color: var(--dx-surface);
+    border-color: color-mix(in oklab, var(--dx-rust) 45%, transparent);
+    color: var(--dx-rust);
   }
   .btn-danger:hover:not(:disabled) {
-    background-color: color-mix(in oklab, var(--destructive) 9%, transparent);
+    background-color: var(--dx-rust-tint);
+    border-color: var(--dx-rust);
   }
 
   .tag {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    border: 1px solid var(--border);
-    border-radius: 2px;
-    padding: 0.15rem 0.45rem;
-    font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    line-height: 1.5;
-    text-transform: uppercase;
-    color: var(--muted-foreground);
+    border: 1px solid var(--dx-line);
+    border-radius: 999px;
+    background-color: var(--dx-well);
+    padding: 0.2rem 0.65rem;
+    font-size: 0.72rem;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--dx-ink-soft);
+    white-space: nowrap;
   }
   .tag-primary {
-    border-color: color-mix(in oklab, var(--primary) 45%, transparent);
-    background-color: color-mix(in oklab, var(--primary) 7%, transparent);
-    color: var(--primary);
-  }
-  .tag-success {
-    border-color: color-mix(in oklab, var(--mark-foreground) 18%, transparent);
-    background-color: var(--mark);
-    color: var(--mark-foreground);
+    border-color: transparent;
+    background-color: var(--dx-tint);
+    color: var(--dx-forest-deep);
     font-weight: 600;
   }
+  .tag-success {
+    border-color: transparent;
+    background-color: var(--dx-sun);
+    color: var(--dx-on-sun);
+    font-weight: 700;
+  }
   .tag-danger {
-    border-color: color-mix(in oklab, var(--destructive) 45%, transparent);
-    background-color: color-mix(in oklab, var(--destructive) 7%, transparent);
-    color: var(--destructive);
+    border-color: transparent;
+    background-color: var(--dx-rust-tint);
+    color: var(--dx-rust);
+    font-weight: 600;
+  }
+
+  /* "Checked against the source" chip: the yellow highlighter, packaged. */
+  .proof-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 999px;
+    background-color: var(--dx-sun);
+    color: var(--dx-on-sun);
+    padding: 0.22rem 0.65rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+    line-height: 1.45;
+    white-space: nowrap;
+    box-shadow: inset 0 0 0 1px rgba(19, 37, 33, 0.1);
+  }
+  .proof-chip-partial {
+    background-color: color-mix(in oklab, var(--dx-sun) 55%, var(--dx-surface));
+  }
+  .proof-chip-warn {
+    background-color: var(--dx-rust-tint);
+    color: var(--dx-rust);
+    box-shadow: none;
+  }
+
+  .link-quiet {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--dx-ink-soft);
+    transition: color 0.15s ease;
+  }
+  .link-quiet:hover {
+    color: var(--dx-forest-deep);
   }
 }
 
@@ -316,37 +378,46 @@
   max-width: 68ch;
 }
 
-/* Highlighter swipe for verified evidence and the word being emphasized. */
+/* Highlighter swipe for a word or a sentence found verbatim in the source. */
 .mark {
   background: linear-gradient(
     180deg,
-    transparent 8%,
-    var(--mark) 8%,
-    var(--mark) 92%,
-    transparent 92%
+    transparent 12%,
+    var(--dx-sun) 12%,
+    var(--dx-sun) 88%,
+    transparent 88%
   );
-  color: var(--mark-foreground);
-  padding: 0.02em 0.2em;
+  color: var(--dx-on-sun);
+  padding: 0.02em 0.22em;
+  border-radius: 0.35em;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
 
 mark.verified-mark {
-  background-color: var(--mark);
-  color: var(--mark-foreground);
+  background-color: var(--dx-sun);
+  color: var(--dx-on-sun);
   padding: 0.05em 0.2em;
+  border-radius: 0.3em;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
 
-/* Editorial drop cap for the lead synthesis paragraph. */
-.drop-cap > p:first-of-type::first-letter {
-  float: left;
-  font-family: var(--font-serif);
-  font-size: 3.3em;
-  font-weight: 600;
-  line-height: 0.8;
-  padding-right: 0.1em;
-  padding-top: 0.08em;
-  color: var(--foreground);
+@keyframes dx-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.dx-rise {
+  animation: dx-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dx-rise {
+    animation: none;
+  }
 }

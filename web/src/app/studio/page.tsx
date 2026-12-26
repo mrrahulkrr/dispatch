@@ -17,7 +17,7 @@ import { RejectedDocsPanel } from '@/components/RejectedDocsPanel';
 import { Play, Plus, Loader2, CheckCircle2 } from 'lucide-react';
 import clsx from 'clsx';
 
-const fieldLabel = 'font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground';
+const fieldLabel = 'text-[13px] font-semibold text-foreground';
 
 export default function WatchStudioPage() {
   const { region, regions } = useRegion();
@@ -155,24 +155,24 @@ export default function WatchStudioPage() {
   };
 
   return (
-    <div className="max-w-5xl pb-20 space-y-10">
+    <div className="mx-auto max-w-5xl space-y-10 pb-24">
       <PageHeader
-        kicker="Watch Studio · Agent builder"
-        title="Watch Studio"
-        description="Compose custom intelligence agents from MCP tools, preview with a 5-doc dry run, and deploy live without restart."
+        kicker="Watch studio · Build your own"
+        title="Watch studio"
+        description="For power users: put together your own source agent from our connectors, try it on a few documents, then make it available in every watch."
       />
 
       <form onSubmit={handlePublish} className="panel overflow-hidden">
         <div className="panel-head">
-          <span>Create custom intelligence agent</span>
-          <span>Deploys live</span>
+          <span>Build a source agent</span>
+          <span>Goes live straight away</span>
         </div>
 
         <div className="space-y-5 p-5 sm:p-6">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div className="space-y-1.5">
               <label htmlFor="agent-name" className={fieldLabel}>
-                Agent name
+                Name your agent
               </label>
               <input
                 id="agent-name"
@@ -202,7 +202,7 @@ export default function WatchStudioPage() {
             </div>
             <div className="space-y-1.5">
               <label htmlFor="agent-topics" className={fieldLabel}>
-                Default topics (comma-separated)
+                Starter topics (comma-separated)
               </label>
               <input
                 id="agent-topics"
@@ -216,23 +216,23 @@ export default function WatchStudioPage() {
 
           <div className="space-y-1.5">
             <label htmlFor="agent-description" className={fieldLabel}>
-              Description
+              What should this agent track?
             </label>
             <input
               id="agent-description"
               type="text"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="What filings, bills, or markets does this agent track?"
+              placeholder="What filings, bills, or markets should it follow?"
               className="field"
             />
           </div>
 
           <fieldset className="space-y-2">
             <legend className={fieldLabel + ' mb-2'}>
-              MCP data connectors ({selectedTools.length} selected)
+              Where it can search ({selectedTools.length} chosen)
             </legend>
-            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 md:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
               {tools.map((t) => {
                 const active = selectedTools.includes(t.name);
                 return (
@@ -242,13 +242,13 @@ export default function WatchStudioPage() {
                     aria-pressed={active}
                     onClick={() => toggleTool(t.name)}
                     className={clsx(
-                      'truncate rounded-[2px] border px-2.5 py-2 text-left font-mono text-[11px] transition-colors',
+                      'truncate rounded-full border px-3 py-2 text-left text-[12.5px] transition-colors',
                       active
-                        ? 'border-transparent bg-mark font-medium text-mark-foreground'
-                        : 'border-border text-muted-foreground hover:border-border-strong hover:text-foreground'
+                        ? 'border-transparent bg-primary font-semibold text-primary-foreground'
+                        : 'border-border bg-well text-muted-foreground hover:border-border-strong hover:text-foreground'
                     )}
                   >
-                    {t.name}
+                    {t.name.replace(/^search_/, '')}
                   </button>
                 );
               })}
@@ -258,26 +258,26 @@ export default function WatchStudioPage() {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-1.5">
               <label htmlFor="agent-classify" className={fieldLabel}>
-                Classification prompt
+                How it decides what&apos;s relevant
               </label>
               <textarea
                 id="agent-classify"
                 value={classifyPrompt}
                 onChange={(e) => setClassifyPrompt(e.target.value)}
                 rows={3}
-                className="field font-mono text-[11px] leading-relaxed"
+                className="field font-mono text-[12px] leading-relaxed"
               />
             </div>
             <div className="space-y-1.5">
               <label htmlFor="agent-summary" className={fieldLabel}>
-                Summary style instructions
+                How it should write the summary
               </label>
               <textarea
                 id="agent-summary"
                 value={summaryStyle}
                 onChange={(e) => setSummaryStyle(e.target.value)}
                 rows={3}
-                className="field font-mono text-[11px] leading-relaxed"
+                className="field font-mono text-[12px] leading-relaxed"
               />
             </div>
           </div>
@@ -285,7 +285,7 @@ export default function WatchStudioPage() {
           <div className="flex flex-col gap-4 border-t border-border pt-5 sm:flex-row sm:items-end sm:justify-between">
             <div className="w-full space-y-1.5 sm:max-w-xs">
               <label htmlFor="agent-test-topic" className={fieldLabel}>
-                Dry-run test topic
+                Topic to test it with
               </label>
               <input
                 id="agent-test-topic"
@@ -308,7 +308,7 @@ export default function WatchStudioPage() {
                 ) : (
                   <Play className="w-4 h-4" aria-hidden="true" />
                 )}
-                Test dry-run (5 docs)
+                Try a test run (5 documents)
               </button>
               <button type="submit" disabled={publishing} className="btn btn-primary">
                 {publishing ? (
@@ -316,18 +316,18 @@ export default function WatchStudioPage() {
                 ) : (
                   <Plus className="w-4 h-4" aria-hidden="true" />
                 )}
-                Publish agent live
+                Put it live
               </button>
             </div>
           </div>
 
           {errorMsg && (
-            <p role="alert" className="text-xs text-destructive">
+            <p role="alert" className="text-[13.5px] text-destructive">
               {errorMsg}
             </p>
           )}
           {publishSuccess && (
-            <p className="flex items-center gap-1.5 text-xs text-success">
+            <p className="flex items-center gap-1.5 text-[13.5px] text-primary">
               <CheckCircle2 className="w-4 h-4" aria-hidden="true" /> {publishSuccess}
             </p>
           )}
@@ -337,29 +337,29 @@ export default function WatchStudioPage() {
       {dryRunResult && (
         <section className="panel overflow-hidden">
           <div className="panel-head">
-            <span>Dry-run preview · not persisted</span>
+            <span>Test run preview · nothing is saved yet</span>
             {dryRunResult.telemetry && (
-              <span className="normal-case tracking-normal tabular-nums">
-                {dryRunResult.telemetry.total_tokens} tok · $
+              <span className="font-normal tabular-nums">
+                {dryRunResult.telemetry.total_tokens} tokens · $
                 {dryRunResult.telemetry.estimated_usd_cost.toFixed(5)}
               </span>
             )}
           </div>
           <div className="space-y-5 p-5 sm:p-6">
             {dryRunResult.synthesis && (
-              <p className="max-w-[68ch] font-serif text-[19px] leading-[1.6] text-foreground">
+              <p className="max-w-[68ch] text-[16px] leading-[1.65] text-foreground">
                 {dryRunResult.synthesis}
               </p>
             )}
             {dryRunResult.digest_draft?.map((item, idx) => (
-              <div key={idx} className="space-y-2 border-t border-border-strong pt-4">
+              <div key={idx} className="space-y-2 rounded-2xl bg-well p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h4 className="max-w-[52ch] font-serif text-[1.25rem] font-medium leading-snug text-foreground text-balance">
+                  <h4 className="max-w-[52ch] font-display text-[1.2rem] font-semibold leading-snug tracking-[-0.02em] text-foreground text-balance">
                     {item.title}
                   </h4>
                   <VerifiedBadge item={item} />
                 </div>
-                <p className="text-xs leading-relaxed text-foreground/85">{item.summary}</p>
+                <p className="text-[13.5px] leading-relaxed text-foreground/85">{item.summary}</p>
               </div>
             ))}
             <RejectedDocsPanel
@@ -373,10 +373,13 @@ export default function WatchStudioPage() {
       )}
 
       <section className="space-y-4">
-        <div className="flex items-end justify-between gap-4 border-b-2 border-foreground pb-3">
-          <h2 className="font-serif text-[2rem] font-semibold leading-none tracking-[-0.02em] text-foreground">
-            Registered agents
-          </h2>
+        <div className="flex items-end justify-between gap-4">
+          <div className="space-y-2">
+            <p className="kicker">Ready to use</p>
+            <h2 className="font-display text-[1.85rem] font-semibold leading-none tracking-[-0.03em] text-foreground">
+              Source agents
+            </h2>
+          </div>
           <span className="tag tabular-nums">{agents.length}</span>
         </div>
         {loading ? (
@@ -384,9 +387,9 @@ export default function WatchStudioPage() {
         ) : (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {agents.map((a) => (
-              <article key={a.slug} className="panel space-y-3 p-5">
+              <article key={a.slug} className="panel space-y-3 p-5 sm:p-6">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-serif text-[1.3rem] font-medium leading-tight tracking-tight text-foreground">
+                  <h3 className="font-display text-[1.25rem] font-semibold leading-tight tracking-[-0.02em] text-foreground">
                     {a.name}
                   </h3>
                   <div className="flex shrink-0 items-center gap-1.5">
@@ -396,10 +399,12 @@ export default function WatchStudioPage() {
                     </span>
                   </div>
                 </div>
-                <p className="text-xs leading-relaxed text-muted-foreground">{a.description}</p>
-                <div className="flex flex-wrap gap-x-3 gap-y-1 border-t border-border pt-3">
+                <p className="text-[13.5px] leading-relaxed text-muted-foreground">
+                  {a.description}
+                </p>
+                <div className="flex flex-wrap gap-1.5 border-t border-border pt-3">
                   {a.mcp_tools.map((t) => (
-                    <span key={t} className="font-mono text-[10px] text-muted-foreground">
+                    <span key={t} className="tag">
                       {t}
                     </span>
                   ))}

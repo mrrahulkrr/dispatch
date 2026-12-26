@@ -12,16 +12,25 @@ export function BackendStatusBanner() {
   return (
     <div
       role="status"
-      className="mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 border border-destructive/50 bg-destructive/[0.06] px-4 py-2.5 font-mono text-[11px] tracking-wide text-destructive"
+      className="mb-7 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-border bg-card px-4 py-3 text-[13.5px] leading-relaxed text-foreground"
     >
-      <ServerOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-      <span className="font-semibold uppercase tracking-[0.12em]">
-        Backend unreachable at <span className="normal-case">{API_BASE_URL}</span>
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-rust-tint text-destructive">
+        <ServerOff className="h-4 w-4" aria-hidden="true" />
       </span>
-      <span className="text-foreground/75">
-        Showing empty states until it is running.{' '}
-        <code>uvicorn backend.api.main:app --port 8000</code>
+      <span className="max-w-2xl">
+        <strong className="font-semibold">Preview mode.</strong> The live engine isn&apos;t
+        connected right now, so you&apos;re seeing Dispatch&apos;s welcome screens instead of fresh
+        briefs.
       </span>
+      <details className="ml-auto text-muted-foreground">
+        <summary className="cursor-pointer list-none rounded-full px-2.5 py-1 text-[12.5px] font-semibold hover:bg-well hover:text-foreground">
+          Technical details
+        </summary>
+        <p className="mt-1.5 max-w-xl font-mono text-[11.5px]">
+          Waiting for {API_BASE_URL} · start it with{' '}
+          <code>uvicorn backend.api.main:app --port 8000</code>
+        </p>
+      </details>
     </div>
   );
 }

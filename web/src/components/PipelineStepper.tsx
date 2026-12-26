@@ -5,13 +5,13 @@ import clsx from 'clsx';
 import { CheckCircle2, ChevronDown, ChevronUp, Loader2 } from 'lucide-react';
 
 const PIPELINE_STEPS = [
-  { id: 'ingest', label: 'Ingest' },
-  { id: 'classify', label: 'Classify' },
-  { id: 'summarize', label: 'Summarize' },
-  { id: 'impact_analyst', label: 'Impact' },
-  { id: 'verify_citations', label: 'Verify claims' },
-  { id: 'synthesize', label: 'Synthesize' },
-  { id: 'final', label: 'Review / deliver' },
+  { id: 'ingest', label: 'Reading sources' },
+  { id: 'classify', label: 'Sorting by relevance' },
+  { id: 'summarize', label: 'Writing summaries' },
+  { id: 'impact_analyst', label: 'Why it matters' },
+  { id: 'verify_citations', label: 'Checking quotes' },
+  { id: 'synthesize', label: 'Writing your brief' },
+  { id: 'final', label: 'Ready for review' },
 ];
 
 export function PipelineStepper({
@@ -39,17 +39,17 @@ export function PipelineStepper({
   return (
     <section className="panel mb-8 overflow-hidden">
       <div className="panel-head">
-        <span>LangGraph execution pipeline</span>
+        <span>What Dispatch is doing right now</span>
         {isRunning ? (
           <span className="flex items-center gap-1.5 text-primary">
-            <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" /> Processing
+            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> Working
           </span>
         ) : (
-          <span className="text-success">Run complete</span>
+          <span className="text-primary">All done</span>
         )}
       </div>
 
-      <ol className="grid grid-cols-2 gap-px bg-border sm:grid-cols-4 lg:grid-cols-7">
+      <ol className="flex flex-wrap gap-2 p-4">
         {PIPELINE_STEPS.map((step, idx) => {
           const done = isDone(step.id);
           const active = isRunning && idx === firstPendingIdx;
@@ -57,27 +57,27 @@ export function PipelineStepper({
             <li
               key={step.id}
               className={clsx(
-                'flex items-center gap-2 px-3 py-2.5 text-xs',
+                'flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px]',
                 active
-                  ? 'bg-mark font-medium text-mark-foreground'
+                  ? 'bg-mark font-semibold text-mark-foreground'
                   : done
-                  ? 'bg-card text-foreground'
-                  : 'bg-card text-muted-foreground'
+                    ? 'bg-tint font-medium text-secondary-foreground'
+                    : 'bg-well text-muted-foreground'
               )}
             >
               {done ? (
-                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-success" aria-hidden="true" />
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
               ) : active ? (
                 <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" aria-hidden="true" />
               ) : (
                 <span
                   aria-hidden="true"
-                  className="flex h-4 w-4 shrink-0 items-center justify-center rounded-[2px] border border-border-strong font-mono text-[9px] tabular-nums"
+                  className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-border-strong text-[10px] tabular-nums"
                 >
                   {idx + 1}
                 </span>
               )}
-              <span className="truncate">{step.label}</span>
+              <span>{step.label}</span>
             </li>
           );
         })}
@@ -87,18 +87,20 @@ export function PipelineStepper({
         type="button"
         onClick={() => setShowRawLogs(!showRawLogs)}
         aria-expanded={showRawLogs}
-        className="flex w-full items-center justify-between border-t border-border px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-foreground"
+        className="flex w-full items-center justify-between border-t border-border px-5 py-3 text-[12.5px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
       >
-        <span>Stream execution log ({logs.length} events)</span>
+        <span>
+          {showRawLogs ? 'Hide' : 'Show'} the technical log ({logs.length} events)
+        </span>
         {showRawLogs ? (
-          <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+          <ChevronUp className="h-4 w-4" aria-hidden="true" />
         ) : (
-          <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+          <ChevronDown className="h-4 w-4" aria-hidden="true" />
         )}
       </button>
 
       {showRawLogs && (
-        <div className="max-h-48 space-y-1 overflow-y-auto border-t border-border bg-ink-well p-4 font-mono text-[11px] leading-relaxed text-foreground/80">
+        <div className="max-h-48 space-y-1 overflow-y-auto border-t border-border bg-well p-4 font-mono text-[11.5px] leading-relaxed text-foreground/80">
           {logs.map((log, i) => (
             <div key={i}>{log}</div>
           ))}

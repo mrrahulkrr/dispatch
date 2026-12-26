@@ -16,7 +16,13 @@ import { PageHeader } from '@/components/PageHeader';
 import { Play, Pause, Trash2, Plus, Clock, Loader2, Zap } from 'lucide-react';
 import clsx from 'clsx';
 
-const fieldLabel = 'font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground';
+const fieldLabel = 'text-[13px] font-semibold text-foreground';
+
+const FREQUENCY_LABELS: Record<string, string> = {
+  'Twice Daily': 'Twice a day',
+  Daily: 'Every day',
+  Weekly: 'Once a week',
+};
 
 export default function MyWatches() {
   const { region } = useRegion();
@@ -115,11 +121,11 @@ export default function MyWatches() {
   }
 
   return (
-    <div className="max-w-5xl pb-20">
+    <div className="mx-auto max-w-5xl pb-24">
       <PageHeader
-        kicker={`My Watches · ${region}`}
-        title="Standing orders"
-        description="Recurring agents monitoring your topics and delivering verified briefs on schedule."
+        kicker={`Your watches · ${region}`}
+        title="Watches"
+        description="A watch is a topic Dispatch follows for you. When something important turns up, you get a short brief — checked against the source and ready to read."
         actions={
           <button
             type="button"
@@ -133,23 +139,23 @@ export default function MyWatches() {
       />
 
       {showForm && (
-        <form onSubmit={handleCreate} className="panel mb-8 overflow-hidden">
+        <form onSubmit={handleCreate} className="panel dx-rise mb-8 overflow-hidden rounded-3xl">
           <div className="panel-head">
-            <span>Configure new watch</span>
+            <span>New watch</span>
             <span>{region}</span>
           </div>
           <div className="space-y-5 p-5 sm:p-6">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-1.5">
                 <label htmlFor="watch-topic" className={fieldLabel}>
-                  Topic / keyword
+                  What should we watch?
                 </label>
                 <input
                   id="watch-topic"
                   type="text"
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
-                  placeholder="e.g. AI regulation, AAPL"
+                  placeholder="e.g. AI regulation, semiconductor exports"
                   className="field"
                 />
                 {suggestedTopics.length > 0 && (
@@ -159,7 +165,7 @@ export default function MyWatches() {
                         key={t}
                         type="button"
                         onClick={() => setTopic(t)}
-                        className="tag transition-colors hover:border-transparent hover:bg-mark hover:text-mark-foreground"
+                        className="tag transition-colors hover:border-transparent hover:bg-tint hover:text-secondary-foreground"
                       >
                         {t}
                       </button>
@@ -169,7 +175,7 @@ export default function MyWatches() {
               </div>
               <div className="space-y-1.5">
                 <label htmlFor="watch-agent" className={fieldLabel}>
-                  Agent (data source)
+                  Where should we look?
                 </label>
                 <select
                   id="watch-agent"
@@ -187,15 +193,15 @@ export default function MyWatches() {
             </div>
 
             <fieldset className="space-y-1.5">
-              <legend className={fieldLabel + ' mb-1.5'}>Frequency</legend>
+              <legend className={fieldLabel + ' mb-1.5'}>How often should we send your brief?</legend>
               <div className="grid grid-cols-3 gap-2">
                 {['Twice Daily', 'Daily', 'Weekly'].map((f) => (
                   <label
                     key={f}
                     className={clsx(
-                      'cursor-pointer rounded-[var(--radius)] border p-3 text-center text-[13px] transition-colors',
+                      'cursor-pointer rounded-2xl border p-3 text-center text-[13.5px] transition-colors',
                       interval === f
-                        ? 'border-transparent bg-mark font-medium text-mark-foreground'
+                        ? 'border-transparent bg-primary font-semibold text-primary-foreground'
                         : 'border-border text-muted-foreground hover:border-border-strong hover:text-foreground'
                     )}
                   >
@@ -207,7 +213,7 @@ export default function MyWatches() {
                       onChange={(e) => setInterval(e.target.value)}
                       className="sr-only"
                     />
-                    {f}
+                    {FREQUENCY_LABELS[f] ?? f}
                   </label>
                 ))}
               </div>
@@ -216,7 +222,7 @@ export default function MyWatches() {
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-1.5">
                 <label htmlFor="watch-slack" className={fieldLabel}>
-                  Slack webhook URL (optional)
+                  Also send to Slack (optional)
                 </label>
                 <input
                   id="watch-slack"
@@ -229,7 +235,7 @@ export default function MyWatches() {
               </div>
               <div className="space-y-1.5">
                 <label htmlFor="watch-webhook" className={fieldLabel}>
-                  Signed JSON webhook URL (optional)
+                  Or send to a webhook (optional)
                 </label>
                 <input
                   id="watch-webhook"
@@ -243,12 +249,12 @@ export default function MyWatches() {
             </div>
 
             {formError && (
-              <p role="alert" className="text-sm text-destructive">
+              <p role="alert" className="text-[13.5px] text-destructive">
                 {formError}
               </p>
             )}
 
-            <div className="flex justify-end gap-2 border-t border-border pt-5">
+            <div className="flex justify-end gap-2 pt-1">
               <button type="button" onClick={() => setShowForm(false)} className="btn btn-ghost">
                 Cancel
               </button>
@@ -258,7 +264,7 @@ export default function MyWatches() {
                 ) : (
                   <Play className="w-4 h-4" aria-hidden="true" />
                 )}
-                Start tracking
+                Start watching
               </button>
             </div>
           </div>
@@ -266,22 +272,22 @@ export default function MyWatches() {
       )}
 
       {watches.length === 0 ? (
-        <div className="panel flex flex-col items-center px-6 py-16 text-center">
-          <span className="mb-4 flex h-12 w-12 items-center justify-center border border-border-strong text-muted-foreground">
-            <Clock className="h-5 w-5" aria-hidden="true" />
+        <div className="panel dx-rise flex flex-col items-center rounded-3xl px-6 py-14 text-center">
+          <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-tint text-primary">
+            <Clock className="h-6 w-6" aria-hidden="true" />
           </span>
-          <p className="font-serif text-2xl font-semibold tracking-tight text-foreground">
-            No watches in {region} yet
+          <p className="font-display text-[1.9rem] font-semibold leading-tight tracking-[-0.03em] text-foreground">
+            No watches yet in {region}
           </p>
-          <p className="mt-1 max-w-sm text-sm leading-relaxed text-muted-foreground">
-            Create a watch to have Dispatch brief you automatically on the schedule you set.
+          <p className="mt-1.5 max-w-sm text-[14.5px] leading-relaxed text-muted-foreground">
+            Pick a topic you care about and Dispatch will keep an eye on it for you.
           </p>
           <button
             type="button"
             onClick={() => setShowForm(true)}
-            className="btn btn-outline btn-sm mt-4"
+            className="btn btn-primary mt-5"
           >
-            <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Create your first watch
+            <Plus className="w-4 h-4" aria-hidden="true" /> Create your first watch
           </button>
         </div>
       ) : (
@@ -289,45 +295,48 @@ export default function MyWatches() {
           {watches.map((w) => (
             <article key={w.id} className="panel flex flex-col overflow-hidden">
               <div className="panel-head">
-                <span>{w.schedule_interval}</span>
+                <span className="flex items-center gap-2">
+                  <Clock className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                  {FREQUENCY_LABELS[w.schedule_interval] ?? w.schedule_interval}
+                </span>
                 {w.is_active ? (
-                  <span className="flex items-center gap-1.5 text-success">
-                    <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
-                    Active
+                  <span className="flex items-center gap-1.5 text-primary">
+                    <span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true" />
+                    On
                   </span>
                 ) : (
                   <span className="flex items-center gap-1.5">
-                    <Pause className="h-2.5 w-2.5" aria-hidden="true" /> Paused
+                    <Pause className="h-3 w-3" aria-hidden="true" /> Paused
                   </span>
                 )}
               </div>
 
-              <div className="flex flex-1 flex-col gap-4 p-5">
-                <h3 className="font-serif text-[1.7rem] font-semibold leading-[1.08] tracking-[-0.02em] text-foreground text-balance">
+              <div className="flex flex-1 flex-col gap-4 p-5 sm:p-6">
+                <h3 className="font-display text-[1.6rem] font-semibold leading-[1.1] tracking-[-0.03em] text-foreground text-balance">
                   {w.watch_topic}
                 </h3>
 
                 <div className="flex flex-wrap gap-1.5">
-                  <span className="tag">Agent · {w.section_slug}</span>
+                  <span className="tag capitalize">{w.section_slug.replace(/-/g, ' ')}</span>
                   {w.delivery_channels?.email !== false && <span className="tag">Email</span>}
                   {w.delivery_channels?.slack_webhook && (
-                    <span className="tag tag-primary">Slack block kit</span>
+                    <span className="tag tag-primary">Slack</span>
                   )}
                   {w.delivery_channels?.webhook_url && (
-                    <span className="tag tag-success">HMAC webhook</span>
+                    <span className="tag tag-primary">Webhook</span>
                   )}
                 </div>
 
-                <dl className="space-y-1.5 font-mono text-[11px] text-muted-foreground">
+                <dl className="space-y-1.5 text-[13px] text-muted-foreground">
                   <div className="flex justify-between gap-4">
-                    <dt className="uppercase tracking-[0.12em]">Created</dt>
+                    <dt>Started</dt>
                     <dd className="text-right tabular-nums text-foreground/80">
                       {new Date(w.created_at).toLocaleString()}
                     </dd>
                   </div>
                   {w.last_run_at && (
                     <div className="flex justify-between gap-4">
-                      <dt className="uppercase tracking-[0.12em]">Last run</dt>
+                      <dt>Last checked</dt>
                       <dd className="text-right tabular-nums text-foreground/80">
                         {new Date(w.last_run_at).toLocaleString()}
                       </dd>
@@ -335,20 +344,20 @@ export default function MyWatches() {
                   )}
                   {w.last_status && (
                     <div className="flex justify-between gap-4">
-                      <dt className="uppercase tracking-[0.12em]">Last status</dt>
+                      <dt>Last result</dt>
                       <dd
                         className={clsx(
-                          'text-right',
-                          w.last_status === 'failed' ? 'text-destructive' : 'text-success'
+                          'text-right font-medium',
+                          w.last_status === 'failed' ? 'text-destructive' : 'text-primary'
                         )}
                       >
-                        {w.last_status}
+                        {w.last_status === 'failed' ? 'Failed' : 'Delivered'}
                       </dd>
                     </div>
                   )}
                 </dl>
                 {w.last_error && (
-                  <p className="truncate border border-destructive/40 bg-destructive/10 px-2.5 py-1.5 font-mono text-[10px] text-destructive">
+                  <p className="truncate rounded-xl bg-rust-tint px-3 py-2 font-mono text-[11px] text-destructive">
                     {w.last_error}
                   </p>
                 )}

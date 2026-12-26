@@ -1,141 +1,119 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
-import clsx from 'clsx';
-import { ArrowRight, X } from 'lucide-react';
+import { BellPlus, MailCheck, ScanSearch, Search, X } from 'lucide-react';
 
-const STAGES = [
+const STEPS = [
   {
-    label: 'Ingest',
+    icon: BellPlus,
+    title: 'Tell us what to follow',
     detail:
-      '16 resilient connectors behind 3-failure circuit breakers, with TTL caching and SHA-256 deduplication.',
+      'Pick a topic — like “AI enforcement” or “chip export rules” — and how often you want to hear about it.',
   },
   {
-    label: 'Filter & ground',
+    icon: ScanSearch,
+    title: 'We read and check the sources',
     detail:
-      'Embeddings and LLM relevance scoring paired with deterministic quote offsets against raw source text.',
+      'Dispatch scans official documents, drops the noise, and matches every sentence to the exact words in the source.',
   },
   {
-    label: 'Review & deliver',
+    icon: MailCheck,
+    title: 'You get a short brief',
     detail:
-      'Human-in-the-loop pause queue or scheduled autonomous delivery to feed, email, Slack, and webhooks.',
+      'A two-minute read in your feed or inbox. Tap any item to see the quote behind it.',
   },
 ];
 
+const SOURCES = [
+  'Congress',
+  'Federal Register',
+  'SEC EDGAR',
+  'Regulations.gov',
+  'arXiv',
+  'UK · EU · Canada · India',
+];
+
 export function HeroOnboarding({
-  region,
   hasDigests,
   forceOpen,
   onDismiss,
 }: {
-  region: string;
   hasDigests: boolean;
   forceOpen: boolean;
   onDismiss: () => void;
 }) {
-  const [showTour, setShowTour] = useState(false);
-
   if (hasDigests && !forceOpen) return null;
 
   return (
-    <section className="panel overflow-hidden">
-      <div className="px-6 pt-6 sm:px-9 sm:pt-8">
+    <section className="panel dx-rise overflow-hidden">
+      <div className="p-6 sm:p-8">
         <div className="flex items-start justify-between gap-4">
-          <p className="kicker">Desk memo · {region}</p>
+          <p className="kicker">New here? Start with this</p>
           {hasDigests && (
             <button
               type="button"
               onClick={onDismiss}
-              aria-label="Close overview"
-              className="btn btn-ghost btn-sm -mr-2 -mt-1"
+              aria-label="Close guide"
+              className="btn btn-ghost btn-sm -mr-2 -mt-2"
             >
               <X className="h-4 w-4" />
             </button>
           )}
         </div>
 
-        <h2 className="mt-5 max-w-3xl font-serif text-[2.1rem] font-semibold leading-[1.02] tracking-[-0.025em] text-foreground text-balance sm:text-[3rem]">
-          Turn noisy global filings into <span className="mark">verified</span> briefings.
+        <h2 className="mt-4 max-w-2xl font-display text-[2rem] font-semibold leading-[1.04] tracking-[-0.035em] text-foreground text-balance sm:text-[2.5rem]">
+          Official paperwork, explained in <span className="mark">two minutes</span>.
         </h2>
-        <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-muted-foreground text-pretty">
-          Dispatch monitors Congress, Regulations.gov, the Federal Register, SEC EDGAR, arXiv, and
-          UK, EU, Canada, and India sources — filtering noise, verifying every claim against
-          verbatim source text, and delivering concise impact notes.
+        <p className="mt-4 max-w-2xl text-[15.5px] leading-relaxed text-muted-foreground text-pretty">
+          Dispatch reads official sources all day — Congress, the Federal Register, SEC EDGAR,
+          Regulations.gov, arXiv and more — and writes you a short brief. Every sentence is matched
+          word-for-word to the original document, so you can check it yourself in one click.
         </p>
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          <Link href="/research" className="btn btn-primary">
-            Run live briefing <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          <Link href="/studio" className="btn btn-primary">
+            <BellPlus className="h-4 w-4" aria-hidden="true" />
+            Create your first watch
           </Link>
-          <Link href="/studio" className="btn btn-outline">
-            Open Watch Studio
+          <Link href="/research" className="btn btn-outline">
+            <Search className="h-4 w-4" aria-hidden="true" />
+            Try it right now
           </Link>
         </div>
       </div>
 
-      <div className="mt-8 grid grid-cols-1 border-t border-border-strong md:grid-cols-3">
-        {STAGES.map((stage, idx) => (
-          <div
-            key={stage.label}
-            className={clsx(
-              'px-6 py-5 sm:px-9',
-              idx > 0 && 'border-t border-border md:border-l md:border-t-0'
-            )}
+      <ol className="grid gap-3 border-t border-border bg-well/60 p-4 sm:grid-cols-3 sm:p-5">
+        {STEPS.map((step, idx) => (
+          <li
+            key={step.title}
+            className="dx-rise rounded-2xl border border-border bg-card p-4"
+            style={{ animationDelay: `${120 + idx * 90}ms` }}
           >
-            <p className="font-mono text-[11px] font-semibold tracking-[0.18em] text-primary">
-              {String(idx + 1).padStart(2, '0')}
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-tint text-primary">
+                <step.icon className="h-[18px] w-[18px]" aria-hidden="true" />
+              </span>
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-well text-[11.5px] font-bold text-primary">
+                {idx + 1}
+              </span>
+            </div>
+            <p className="mt-3 font-display text-[18px] font-semibold leading-tight tracking-[-0.02em] text-foreground">
+              {step.title}
             </p>
-            <p className="mt-1.5 font-serif text-xl leading-tight tracking-tight text-foreground">
-              {stage.label}
+            <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted-foreground">
+              {step.detail}
             </p>
-            <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
-              {stage.detail}
-            </p>
-          </div>
+          </li>
         ))}
-      </div>
+      </ol>
 
-      <div className="border-t border-border px-6 py-4 sm:px-9">
-        <button
-          type="button"
-          onClick={() => setShowTour(!showTour)}
-          aria-expanded={showTour}
-          className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:text-primary"
-        >
-          {showTour ? '— Hide evaluator tour' : '+ Interviewer / evaluator tour (4 steps)'}
-        </button>
-
-        {showTour && (
-          <ol className="mt-4 list-decimal space-y-1.5 pl-5 text-[13px] leading-relaxed text-muted-foreground">
-            <li>
-              <Link href="/research" className="text-primary hover:underline underline-offset-2">
-                Research Station
-              </Link>
-              : click a suggested topic chip, stream the 7-node LangGraph run, and click{' '}
-              <strong className="font-semibold text-foreground">Inspect Evidence</strong> to see
-              exact quote offsets.
-            </li>
-            <li>
-              <Link href="/queue" className="text-primary hover:underline underline-offset-2">
-                Review Queue
-              </Link>
-              : edit or approve a paused LangGraph checkpoint before publication.
-            </li>
-            <li>
-              <Link href="/evals" className="text-primary hover:underline underline-offset-2">
-                Eval &amp; Drift
-              </Link>
-              : check golden-set F1, live feedback precision, and false-negative promotion.
-            </li>
-            <li>
-              <Link href="/analytics" className="text-primary hover:underline underline-offset-2">
-                Telemetry
-              </Link>
-              : inspect token unit economics, P95 node latencies, and MCP circuit breakers.
-            </li>
-          </ol>
-        )}
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-2 border-t border-border px-5 py-4 text-[12.5px] text-muted-foreground">
+        <span className="mr-1 font-semibold text-foreground">Watching for you</span>
+        {SOURCES.map((source) => (
+          <span key={source} className="rounded-full bg-well px-2.5 py-1">
+            {source}
+          </span>
+        ))}
       </div>
     </section>
   );

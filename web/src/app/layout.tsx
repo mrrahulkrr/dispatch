@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist, Fraunces } from 'next/font/google';
+import { Bricolage_Grotesque, Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { Sidebar } from '@/components/Sidebar';
 import { DeskBar } from '@/components/DeskBar';
@@ -11,20 +11,24 @@ const geistSans = Geist({
   subsets: ['latin'],
 });
 
-const fraunces = Fraunces({
-  variable: '--font-fraunces',
+const geistMono = Geist_Mono({
+  variable: '--font-geist-mono',
   subsets: ['latin'],
-  style: ['normal', 'italic'],
+});
+
+const bricolage = Bricolage_Grotesque({
+  variable: '--font-bricolage',
+  subsets: ['latin'],
 });
 
 export const metadata: Metadata = {
-  title: 'Dispatch | Verified Intelligence Briefings',
+  title: 'Dispatch — your verified morning brief',
   description:
-    'Track and analyze regulatory, financial, and research intelligence with claim-level verification against source text.',
+    'Dispatch reads official filings and research, keeps what matters, and writes you a short brief where every claim is matched word-for-word to its source.',
 };
 
 export const viewport: Viewport = {
-  themeColor: '#141618',
+  themeColor: '#f0f6f1',
 };
 
 export default function RootLayout({
@@ -35,13 +39,13 @@ export default function RootLayout({
   return (
     <html lang="en" className="bg-background">
       <body
-        className={`${geistSans.variable} ${fraunces.variable} antialiased min-h-screen flex bg-background text-foreground`}
+        className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable} antialiased min-h-screen flex bg-background text-foreground`}
       >
         <RegionProvider>
           <Sidebar />
           <main className="relative flex h-screen flex-1 flex-col overflow-hidden pt-14 lg:pt-0">
             <DeskBar />
-            <div className="relative flex-1 overflow-y-auto px-4 py-7 sm:px-10 sm:py-9">
+            <div className="relative flex-1 overflow-y-auto px-4 pb-10 pt-6 sm:px-8 sm:pt-8">
               <BackendStatusBanner />
               {children}
             </div>

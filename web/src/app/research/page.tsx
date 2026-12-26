@@ -103,19 +103,19 @@ export default function ResearchStation() {
     if (!res._error) setWatchSaved(true);
   };
 
-  const fieldLabel = 'font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground';
+  const fieldLabel = 'text-[13px] font-semibold text-foreground';
 
   return (
-    <div className="max-w-4xl pb-20">
+    <div className="mx-auto max-w-4xl pb-24">
       <PageHeader
-        kicker={`Research Station · ${region}`}
+        kicker={`Ask the desk · ${region}`}
         title="Ask the desk"
-        description="Run an on-demand intelligence query across live MCP connectors with real-time citation verification."
+        description="Type a question or a topic. Dispatch reads the official sources, keeps what's relevant, and checks every sentence against the original text — so you get a short brief with the proof attached."
       />
 
       <form onSubmit={handleRun} className="panel mb-8 overflow-hidden">
         <div className="panel-head">
-          <span>New briefing request</span>
+          <span>What do you want to know?</span>
           <span>{region} · on demand</span>
         </div>
 
@@ -123,21 +123,21 @@ export default function ResearchStation() {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_260px]">
             <div className="space-y-1.5">
               <label htmlFor="topic-input" className={fieldLabel}>
-                Watch topic
+                Your question or topic
               </label>
               <input
                 id="topic-input"
                 type="text"
                 value={topic}
                 onChange={(e) => setTopic(e.target.value)}
-                placeholder="e.g. FTC artificial intelligence enforcement"
+                placeholder="e.g. FTC enforcement on AI this year"
                 className="field"
                 disabled={runActive}
               />
             </div>
             <div className="space-y-1.5">
               <label htmlFor="agent-select" className={fieldLabel}>
-                Agent
+                Where should we look?
               </label>
               <select
                 id="agent-select"
@@ -157,8 +157,8 @@ export default function ResearchStation() {
 
           {suggestedTopics.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-                Quick topics
+              <span className="mr-1 text-[12.5px] font-semibold text-muted-foreground">
+                Or try one of these:
               </span>
               {suggestedTopics.map((t) => (
                 <button
@@ -166,7 +166,7 @@ export default function ResearchStation() {
                   type="button"
                   disabled={runActive}
                   onClick={() => setTopic(t)}
-                  className="tag transition-colors hover:border-transparent hover:bg-mark hover:text-mark-foreground disabled:opacity-50"
+                  className="tag transition-colors hover:border-transparent hover:bg-tint hover:text-secondary-foreground disabled:opacity-50"
                 >
                   {t}
                 </button>
@@ -175,30 +175,30 @@ export default function ResearchStation() {
           )}
 
           <div className="flex flex-col gap-4 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-col gap-2">
-              <label className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+            <div className="flex flex-col gap-2.5">
+              <label className="flex cursor-pointer items-center gap-2.5 text-[13.5px] text-muted-foreground">
                 <input
                   type="checkbox"
                   checked={requireReview}
                   onChange={(e) => setRequireReview(e.target.checked)}
                   disabled={runActive}
                 />
-                Pause for human review before publishing to feed &amp; email
+                Let me approve the draft before it&apos;s published
               </label>
-              <label className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+              <label className="flex cursor-pointer items-center gap-2.5 text-[13.5px] text-muted-foreground">
                 <input
                   type="checkbox"
                   checked={deduplicate}
                   onChange={(e) => setDeduplicate(e.target.checked)}
                   disabled={runActive}
                 />
-                Skip previously delivered documents (hash dedup)
+                Skip documents I&apos;ve already seen
               </label>
             </div>
 
             {runActive ? (
               <button type="button" onClick={handleCancel} className="btn btn-danger">
-                <StopCircle className="w-4 h-4" aria-hidden="true" /> Cancel run
+                <StopCircle className="w-4 h-4" aria-hidden="true" /> Stop
               </button>
             ) : (
               <button
@@ -206,7 +206,7 @@ export default function ResearchStation() {
                 disabled={!topic.trim() || !selectedSection}
                 className="btn btn-primary"
               >
-                <Search className="w-4 h-4" aria-hidden="true" /> Run research
+                <Search className="w-4 h-4" aria-hidden="true" /> Send to the desk
               </button>
             )}
           </div>
@@ -215,28 +215,62 @@ export default function ResearchStation() {
 
       <PipelineStepper completedNodes={completedNodes} isRunning={runActive} logs={logs} />
 
+      {!result && !runActive && logs.length === 0 && (
+        <div className="dx-rise rounded-3xl border border-border bg-card p-5 sm:p-6">
+          <p className="kicker">What happens when you press send</p>
+          <ol className="mt-4 grid gap-3 sm:grid-cols-3">
+            {[
+              {
+                title: 'It reads the official sources',
+                detail: 'Bills, rules, filings and papers from the desk you picked.',
+              },
+              {
+                title: 'It keeps only what\u2019s relevant',
+                detail: 'Everything else is set aside — and you can see what was left out.',
+              },
+              {
+                title: 'It checks every sentence',
+                detail: 'Each claim is matched word-for-word to the original text.',
+              },
+            ].map((step, idx) => (
+              <li key={step.title} className="rounded-2xl bg-well p-4">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-tint text-[12px] font-bold text-primary">
+                  {idx + 1}
+                </span>
+                <p className="mt-2.5 font-display text-[15.5px] font-semibold leading-snug tracking-[-0.01em] text-foreground">
+                  {step.title}
+                </p>
+                <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
+                  {step.detail}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+
       {result && (
         <div className="space-y-6">
           {result.telemetry && (
-            <div className="panel flex flex-wrap items-center gap-x-5 gap-y-1.5 border-l-2 border-l-primary px-5 py-3 font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">
-              <span className="font-semibold text-foreground">Run telemetry</span>
+            <div className="panel flex flex-wrap items-center gap-x-5 gap-y-1.5 rounded-2xl px-5 py-3.5 text-[12.5px] text-muted-foreground">
+              <span className="font-semibold text-foreground">This run in numbers</span>
               <span className="tabular-nums">
-                Tokens {result.telemetry.total_tokens.toLocaleString()}
+                {result.telemetry.total_tokens.toLocaleString()} tokens
               </span>
               <span className="tabular-nums">
-                Est. cost ${result.telemetry.estimated_usd_cost.toFixed(5)}
+                about ${result.telemetry.estimated_usd_cost.toFixed(5)}
               </span>
               <span className="tabular-nums">
-                Calibrated cutoff {result.calibrated_threshold ?? 0.5}
+                relevance cut-off {result.calibrated_threshold ?? 0.5}
               </span>
               {(result.dedup_skipped_count ?? 0) > 0 && (
                 <span className="text-primary tabular-nums">
-                  Dedup skipped {result.dedup_skipped_count}
+                  {result.dedup_skipped_count} already seen, skipped
                 </span>
               )}
               {result.telemetry.fallback_count > 0 && (
                 <span className="text-primary tabular-nums">
-                  Failovers {result.telemetry.fallback_count}
+                  {result.telemetry.fallback_count} retried on a backup model
                 </span>
               )}
             </div>
@@ -245,11 +279,9 @@ export default function ResearchStation() {
           {result.warnings && result.warnings.length > 0 && (
             <div
               role="alert"
-              className="space-y-1 border border-destructive/50 bg-destructive/[0.06] p-4 text-xs leading-relaxed text-destructive"
+              className="space-y-1 rounded-2xl bg-rust-tint p-4 text-[13.5px] leading-relaxed text-destructive"
             >
-              <p className="font-mono font-semibold uppercase tracking-[0.16em]">
-                Pipeline warnings
-              </p>
+              <p className="font-semibold">A couple of things went wrong on this run</p>
               {result.warnings.map((w, i) => (
                 <p key={i} className="text-foreground/80">
                   — {w}
@@ -259,46 +291,47 @@ export default function ResearchStation() {
           )}
 
           {result.status === 'awaiting_review' && (
-            <div className="panel flex flex-wrap items-center justify-between gap-4 p-5">
+            <div className="panel flex flex-wrap items-center justify-between gap-4 rounded-3xl p-5 sm:p-6">
               <div className="space-y-1.5">
-                <p className="kicker">Human review required</p>
-                <p className="font-serif text-2xl font-medium tracking-tight text-foreground">
-                  Draft paused before publication
+                <p className="kicker">Your turn</p>
+                <p className="font-display text-[1.5rem] font-semibold leading-tight tracking-[-0.025em] text-foreground">
+                  Your draft is ready for a quick check
                 </p>
-                <p className="font-mono text-[11px] text-muted-foreground">
-                  Run ID <span className="text-foreground">{result.run_id}</span>
+                <p className="text-[13.5px] text-muted-foreground">
+                  It&apos;s paused so nothing goes out before you&apos;ve seen it. Run{' '}
+                  <span className="font-mono text-[12px] text-foreground">{result.run_id}</span>
                 </p>
               </div>
               <Link href="/queue" className="btn btn-primary">
-                Open review queue →
+                Open the review queue →
               </Link>
             </div>
           )}
 
           {result.synthesis && (
-            <div>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <p className="kicker">Executive summary</p>
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                  {selectedSection}
+            <article className="rounded-3xl bg-tint p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-display text-[15px] font-semibold text-primary">
+                  The short version
+                </p>
+                <span className="text-[12.5px] capitalize text-secondary-foreground/75">
+                  {selectedSection.replace(/-/g, ' ')}
                 </span>
               </div>
-              <div className="mt-3 border-t-2 border-foreground pt-5">
-                <FormattedText
-                  text={result.synthesis}
-                  className="drop-cap max-w-[68ch] space-y-3 font-serif text-[19px] leading-[1.6] text-foreground"
-                />
-              </div>
-            </div>
+              <FormattedText
+                text={result.synthesis}
+                className="mt-2.5 max-w-[68ch] space-y-3 text-[16.5px] leading-[1.65] text-foreground"
+              />
+            </article>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-foreground pb-3">
-            <h2 className="font-serif text-[2rem] font-semibold leading-none tracking-[-0.02em] text-foreground">
-              Generated digest{' '}
-              <span className="font-sans text-sm font-normal tracking-normal text-muted-foreground">
-                / {result.digest_draft?.length || 0} items
-              </span>
-            </h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-1">
+              <p className="kicker">Fresh from the desk</p>
+              <h2 className="font-display text-[1.85rem] font-semibold leading-none tracking-[-0.03em] text-foreground">
+                Your draft brief
+              </h2>
+            </div>
             <button
               type="button"
               onClick={handleConvertToWatch}
@@ -310,7 +343,7 @@ export default function ResearchStation() {
               ) : (
                 <Clock className="w-3.5 h-3.5" aria-hidden="true" />
               )}
-              {watchSaved ? 'Saved as daily watch' : 'Convert to daily watch'}
+              {watchSaved ? 'Saved — we\u2019ll watch this' : 'Watch this every day'}
             </button>
           </div>
 

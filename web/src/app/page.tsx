@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { ShieldCheck } from 'lucide-react';
 import {
   fetchFeed,
   fetchFeedback,
@@ -14,15 +15,14 @@ import { DigestItemCard } from '@/components/DigestItemCard';
 import { EvidenceDrawer } from '@/components/EvidenceDrawer';
 import { FormattedText } from '@/components/FormattedText';
 import { HeroOnboarding } from '@/components/HeroOnboarding';
-import { PageHeader } from '@/components/PageHeader';
 import { RejectedDocsPanel } from '@/components/RejectedDocsPanel';
-import { HelpCircle, RefreshCw } from 'lucide-react';
+import { TodayGreeting } from '@/components/TodayGreeting';
 
 export default function MyFeed() {
-  const { region } = useRegion();
+  const { region, regions } = useRegion();
   const [digests, setDigests] = useState<DigestDoc[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showHero, setShowHero] = useState(false);
+  const [showGuide, setShowGuide] = useState(false);
   const [inspected, setInspected] = useState<{
     item: DigestItem;
     snapshot?: SourceSnapshot | null;
@@ -97,12 +97,12 @@ export default function MyFeed() {
 
   if (loading) {
     return (
-      <div className="max-w-3xl space-y-4 pb-20">
-        <div className="h-3 w-32 animate-pulse rounded-[2px] bg-primary/25" />
-        <div className="h-14 w-80 animate-pulse rounded-[2px] bg-secondary" />
-        <div className="h-0.5 bg-foreground" />
-        <div className="h-52 animate-pulse rounded-[2px] border border-border bg-card" />
-        <div className="h-40 animate-pulse rounded-[2px] border border-border bg-card" />
+      <div className="mx-auto max-w-4xl space-y-5 pb-24">
+        <div className="h-4 w-40 animate-pulse rounded-full bg-tint" />
+        <div className="h-12 w-80 animate-pulse rounded-2xl bg-tint" />
+        <div className="h-4 w-full max-w-xl animate-pulse rounded-full bg-tint/70" />
+        <div className="h-64 animate-pulse rounded-3xl border border-border bg-card" />
+        <div className="h-44 animate-pulse rounded-3xl border border-border bg-card" />
       </div>
     );
   }
@@ -113,85 +113,84 @@ export default function MyFeed() {
     return acc;
   }, {} as Record<string, DigestDoc[]>);
 
-  const hasDigests = Object.keys(groupedDigests).length > 0;
+  const topics = Object.entries(groupedDigests);
+  const hasDigests = topics.length > 0;
+  const itemsCount = digests.reduce((n, d) => n + (d.digest_draft?.length || 0), 0);
+  const claimsChecked = digests.reduce(
+    (n, d) =>
+      n + (d.digest_draft || []).reduce((m, it) => m + (it.verification?.verified_count || 0), 0),
+    0
+  );
+  const regionName = regions.find((r) => r.code === region)?.name ?? region;
 
   return (
-    <div className="max-w-3xl space-y-10 pb-20">
-      <PageHeader
-        kicker={`My Feed · ${region}`}
-        title="Today's briefing"
-        description={
-          <>
-            Verified intelligence across your{' '}
-            <strong className="font-semibold text-foreground">{region}</strong> watches.
-          </>
-        }
-        actions={
-          <>
-            {hasDigests && (
-              <button
-                type="button"
-                onClick={() => setShowHero((prev) => !prev)}
-                className="btn btn-outline btn-sm"
-                aria-expanded={showHero}
-              >
-                <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                {showHero ? 'Hide overview' : 'How Dispatch works'}
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => loadFeed(region)}
-              className="btn btn-outline btn-sm"
-            >
-              <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" /> Refresh
-            </button>
-          </>
-        }
+    <div className="mx-auto max-w-4xl space-y-9 pb-24">
+      <TodayGreeting
+        regionName={regionName}
+        itemsCount={itemsCount}
+        claimsChecked={claimsChecked}
+        hasDigests={hasDigests}
+        guideOpen={showGuide}
+        onToggleGuide={() => setShowGuide((prev) => !prev)}
+        onRefresh={() => loadFeed(region)}
       />
 
       <HeroOnboarding
-        region={region}
         hasDigests={hasDigests}
-        forceOpen={showHero}
-        onDismiss={() => setShowHero(false)}
+        forceOpen={showGuide || !hasDigests}
+        onDismiss={() => setShowGuide(false)}
       />
 
-      {hasDigests &&
-        Object.entries(groupedDigests).map(([topic, topicDigests]) => (
-          <section key={topic} className="space-y-6">
-            <div className="flex items-end justify-between gap-4 border-b-2 border-foreground pb-3">
-              <h2 className="font-serif text-[2rem] font-semibold leading-none tracking-[-0.02em] text-foreground text-balance">
-                {topic}
-              </h2>
-              <span className="tag shrink-0 tabular-nums">
-                {topicDigests.reduce((sum, d) => sum + (d.digest_draft?.length || 0), 0)}{' '}
-                {topicDigests.reduce((sum, d) => sum + (d.digest_draft?.length || 0), 0) === 1
-                  ? 'item'
-                  : 'items'}
+      {hasDigests && (
+        <div className="flex items-start gap-2.5 rounded-2xl bg-tint px-4 py-3.5 text-[13.5px] leading-relaxed text-secondary-foreground">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>
+            <strong className="font-semibold">Yellow means checked.</strong> Each item below was
+            matched word-for-word to its original document — open one to see the exact quote.
+          </span>
+        </div>
+      )}
+
+      {topics.map(([topic, topicDigests]) => {
+        const topicItems = topicDigests.reduce(
+          (sum, d) => sum + (d.digest_draft?.length || 0),
+          0
+        );
+        return (
+          <section key={topic} className="space-y-5">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div className="space-y-2">
+                <p className="kicker">Your watch</p>
+                <h2 className="font-display text-[1.85rem] font-semibold leading-[1.05] tracking-[-0.03em] text-foreground text-balance sm:text-[2.1rem]">
+                  {topic}
+                </h2>
+              </div>
+              <span className="tag">
+                {topicItems} {topicItems === 1 ? 'item' : 'items'} today
               </span>
             </div>
 
             {topicDigests.map((digest) => (
-              <div key={digest.id} className="space-y-5">
+              <div key={digest.id} className="space-y-4">
                 {digest.synthesis && (
-                  <div>
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                      <p className="kicker">Executive summary</p>
-                      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                        {digest.section_slug}
-                      </span>
-                      <span className="ml-auto font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground tabular-nums">
-                        {new Date(digest.delivered_at || digest.created_at).toLocaleDateString()}
-                      </span>
+                  <article className="rounded-3xl bg-tint p-5 sm:p-6">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="font-display text-[15px] font-semibold text-primary">
+                        The short version
+                      </p>
+                      <div className="flex items-center gap-2 text-[12.5px] text-secondary-foreground/75">
+                        <span className="capitalize">{digest.section_slug.replace(/-/g, ' ')}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>
+                          {new Date(digest.delivered_at || digest.created_at).toLocaleDateString()}
+                        </span>
+                      </div>
                     </div>
-                    <div className="mt-3 border-t-2 border-foreground pt-5">
-                      <FormattedText
-                        text={digest.synthesis}
-                        className="drop-cap max-w-[68ch] space-y-3 font-serif text-[19px] leading-[1.6] text-foreground"
-                      />
-                    </div>
-                  </div>
+                    <FormattedText
+                      text={digest.synthesis}
+                      className="mt-2.5 max-w-[68ch] space-y-3 text-[16.5px] leading-[1.65] text-foreground"
+                    />
+                  </article>
                 )}
 
                 {(digest.digest_draft || []).map((item, idx) => {
@@ -219,7 +218,8 @@ export default function MyFeed() {
               </div>
             ))}
           </section>
-        ))}
+        );
+      })}
 
       <EvidenceDrawer
         item={inspected?.item || null}

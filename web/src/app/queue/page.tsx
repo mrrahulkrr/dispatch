@@ -119,34 +119,34 @@ export default function HumanReviewQueue() {
   const activeRun = pending.find((p) => p.run_id === selectedRun);
 
   return (
-    <div className="max-w-4xl pb-20">
+    <div className="mx-auto max-w-4xl pb-24">
       <PageHeader
-        kicker="Human-in-the-loop · Editorial desk"
+        kicker="Needs your OK"
         title="Review queue"
-        description="Verify claims, edit, and approve AI drafts before publication."
+        description="Drafts Dispatch paused for a human check. Read them over, tweak anything that reads off, then publish or pass."
       />
 
       {pending.length === 0 ? (
-        <div className="panel flex flex-col items-center gap-3 px-6 py-16 text-center">
-          <span className="flex h-12 w-12 items-center justify-center bg-mark text-mark-foreground">
-            <CheckCircle className="h-6 w-6" aria-hidden="true" />
+        <div className="panel dx-rise flex flex-col items-center gap-3 rounded-3xl px-6 py-14 text-center">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-tint text-primary">
+            <CheckCircle className="h-7 w-7" aria-hidden="true" />
           </span>
-          <h2 className="mt-1 font-serif text-3xl font-semibold tracking-tight text-foreground">
-            Desk clear
+          <h2 className="mt-1 font-display text-[1.9rem] font-semibold leading-tight tracking-[-0.03em] text-foreground">
+            You&apos;re all caught up
           </h2>
-          <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
-            No LangGraph checkpoints are currently paused for human review. Run a query in
-            Research Station with review enabled to test HITL editing.
+          <p className="max-w-md text-[14.5px] leading-relaxed text-muted-foreground">
+            Nothing is waiting for your OK. New drafts land here whenever a watch is set to ask
+            first.
           </p>
           <Link href="/research" className="btn btn-primary mt-2">
-            Run a research briefing
+            Ask the desk for a briefing
           </Link>
         </div>
       ) : (
         <div className="space-y-6">
           <div className="panel flex flex-col items-center justify-between gap-3 px-5 py-4 sm:flex-row">
             <span className="kicker">
-              {pending.length} {pending.length === 1 ? 'draft' : 'drafts'} awaiting sign-off
+              {pending.length} {pending.length === 1 ? 'draft' : 'drafts'} waiting
             </span>
             <select
               value={selectedRun}
@@ -164,10 +164,13 @@ export default function HumanReviewQueue() {
 
           {draft && !draft._error ? (
             <div className="space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-foreground pb-4">
-                <h2 className="font-serif text-[2rem] font-semibold leading-none tracking-[-0.02em] text-foreground">
-                  Draft on the desk
-                </h2>
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="space-y-1.5">
+                  <p className="kicker">Your turn</p>
+                  <h2 className="font-display text-[1.85rem] font-semibold leading-none tracking-[-0.03em] text-foreground">
+                    {activeRun?.watch_topic || 'Draft ready for your check'}
+                  </h2>
+                </div>
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
@@ -175,7 +178,7 @@ export default function HumanReviewQueue() {
                     disabled={submitting}
                     className="btn btn-danger"
                   >
-                    <XCircle className="w-4 h-4" aria-hidden="true" /> Reject
+                    <XCircle className="w-4 h-4" aria-hidden="true" /> Pass
                   </button>
                   <button
                     type="button"
@@ -183,7 +186,7 @@ export default function HumanReviewQueue() {
                     disabled={submitting}
                     className="btn btn-outline"
                   >
-                    <Edit3 className="w-4 h-4" aria-hidden="true" /> Save edit &amp; publish
+                    <Edit3 className="w-4 h-4" aria-hidden="true" /> Save edits &amp; publish
                   </button>
                   <button
                     type="button"
@@ -196,21 +199,21 @@ export default function HumanReviewQueue() {
                     ) : (
                       <CheckCircle className="w-4 h-4" aria-hidden="true" />
                     )}
-                    Approve
+                    Approve &amp; publish
                   </button>
                 </div>
               </div>
 
-              <section className="panel overflow-hidden">
+              <section className="panel overflow-hidden rounded-3xl">
                 <div className="panel-head">
-                  <span>Executive summary</span>
+                  <span>The short version — click to edit</span>
                   <span>Editable</span>
                 </div>
                 <textarea
-                  aria-label="Executive summary"
+                  aria-label="The short version"
                   value={draft.synthesis || ''}
                   onChange={(e) => setDraft({ ...draft, synthesis: e.target.value })}
-                  className="min-h-[120px] w-full resize-y bg-transparent p-5 font-serif text-[19px] leading-[1.6] text-foreground focus:outline-none focus:ring-2 focus:ring-inset focus:ring-mark"
+                  className="min-h-[120px] w-full resize-y bg-transparent p-5 text-[16.5px] leading-[1.65] text-foreground focus:outline-none focus:ring-2 focus:ring-inset focus:ring-mark sm:p-6"
                 />
               </section>
 
@@ -219,11 +222,11 @@ export default function HumanReviewQueue() {
                 return (
                   <section
                     key={idx}
-                    className="panel space-y-4 p-5 transition-colors focus-within:border-border-strong"
+                    className="panel space-y-4 p-5 transition-colors focus-within:border-border-strong sm:p-6"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       {item.title && (
-                        <h3 className="max-w-[52ch] font-serif text-[1.35rem] font-medium leading-[1.18] tracking-[-0.01em] text-foreground text-balance">
+                        <h3 className="max-w-[52ch] font-display text-[1.35rem] font-semibold leading-[1.2] tracking-[-0.02em] text-foreground text-balance">
                           {item.title}
                         </h3>
                       )}
@@ -236,15 +239,15 @@ export default function HumanReviewQueue() {
                       aria-label={item.title ? `${item.title} summary` : 'Item summary'}
                       value={item.summary}
                       onChange={(e) => handleEditSummary(idx, 'summary', e.target.value)}
-                      className="min-h-[100px] w-full resize-y rounded-[2px] bg-transparent p-1 text-[14px] leading-relaxed text-foreground focus:outline-none focus:ring-2 focus:ring-inset focus:ring-mark"
+                      className="min-h-[100px] w-full resize-y rounded-xl bg-well p-3.5 text-[14.5px] leading-[1.7] text-foreground focus:outline-none focus:ring-2 focus:ring-inset focus:ring-mark"
                     />
-                    <div className="border-t border-border-strong pt-4">
-                      <p className="kicker mb-2">Impact</p>
+                    <div>
+                      <p className="kicker mb-2">Why it matters</p>
                       <textarea
                         aria-label={item.title ? `${item.title} impact` : 'Item impact note'}
                         value={item.impact_note}
                         onChange={(e) => handleEditSummary(idx, 'impact_note', e.target.value)}
-                        className="min-h-[60px] w-full resize-y rounded-[2px] bg-transparent p-1 text-[14px] leading-relaxed text-foreground/90 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-mark"
+                        className="min-h-[60px] w-full resize-y rounded-xl bg-well p-3.5 text-[14.5px] leading-[1.7] text-foreground focus:outline-none focus:ring-2 focus:ring-inset focus:ring-mark"
                       />
                     </div>
                   </section>
@@ -261,9 +264,9 @@ export default function HumanReviewQueue() {
           ) : draft?._error ? (
             <div
               role="alert"
-              className="border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive"
+              className="rounded-2xl bg-rust-tint p-4 text-[13.5px] text-destructive"
             >
-              Error fetching draft: {draft._error}
+              We couldn&apos;t load this draft: {draft._error}
             </div>
           ) : (
             <div className="flex justify-center p-12">

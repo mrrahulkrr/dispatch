@@ -74,34 +74,34 @@ export default function Archive() {
   });
 
   return (
-    <div className="max-w-4xl pb-20">
+    <div className="mx-auto max-w-4xl pb-24">
       <PageHeader
-        kicker={`Archive · ${region}`}
-        title="The archive"
-        description="Searchable history of every delivered digest and its verified evidence."
+        kicker={`Past briefs · ${region}`}
+        title="Past briefs"
+        description="Every brief Dispatch has delivered to you. Search it, or open one to read it again with its proof."
       />
 
-      <div className="panel mb-6 flex flex-col gap-3 p-4 md:flex-row">
+      <div className="panel mb-6 flex flex-col gap-3 rounded-2xl p-3.5 md:flex-row">
         <div className="relative flex-1">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
           />
           <label htmlFor="archive-search" className="sr-only">
-            Search across all digests
+            Search your past briefs
           </label>
           <input
             id="archive-search"
             type="text"
-            placeholder="Search across all digests..."
+            placeholder="Search your briefs..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="field pl-9"
+            className="field pl-10"
           />
         </div>
         <div className="w-full md:w-64">
           <label htmlFor="archive-agent" className="sr-only">
-            Filter by agent
+            Filter by desk
           </label>
           <select
             id="archive-agent"
@@ -109,7 +109,7 @@ export default function Archive() {
             onChange={(e) => setSelectedAgent(e.target.value)}
             className="field"
           >
-            <option value="All">All agents</option>
+            <option value="All">All desks</option>
             {sections.map((s) => (
               <option key={s.slug} value={s.slug}>
                 {s.name}
@@ -119,32 +119,35 @@ export default function Archive() {
         </div>
       </div>
 
-      <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground tabular-nums">
-        Showing {filteredDigests.length} results
+      <p className="mb-4 text-[13px] text-muted-foreground tabular-nums">
+        {filteredDigests.length} {filteredDigests.length === 1 ? 'brief' : 'briefs'}
       </p>
 
       {filteredDigests.length === 0 ? (
-        <div className="panel flex flex-col items-center gap-3 px-6 py-16 text-center">
-          <span className="flex h-12 w-12 items-center justify-center border border-border-strong text-muted-foreground">
-            <FileText className="h-5 w-5" aria-hidden="true" />
+        <div className="panel flex flex-col items-center gap-3 rounded-3xl px-6 py-14 text-center">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-tint text-primary">
+            <FileText className="h-6 w-6" aria-hidden="true" />
           </span>
-          <p className="text-sm text-muted-foreground">
-            No digests found matching your criteria.
+          <p className="font-display text-[1.5rem] font-semibold leading-tight tracking-[-0.025em] text-foreground">
+            No briefs match that search
+          </p>
+          <p className="max-w-sm text-[14.5px] leading-relaxed text-muted-foreground">
+            Try a different word, or clear the desk filter to see everything.
           </p>
         </div>
       ) : (
-        <div className="space-y-5">
+        <div className="space-y-4">
           {filteredDigests.map((d) => {
             const isExpanded = expandedId === d.id;
             return (
               <article
                 key={d.id}
-                className="panel overflow-hidden transition-colors hover:border-border-strong"
+                className="panel overflow-hidden transition-all duration-200 hover:border-border-strong"
               >
                 <div className="space-y-3 p-5 sm:p-6">
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0 space-y-2">
-                      <h3 className="font-serif text-[1.6rem] font-semibold leading-[1.1] tracking-[-0.015em] text-foreground text-balance">
+                      <h3 className="font-display text-[1.5rem] font-semibold leading-[1.12] tracking-[-0.025em] text-foreground text-balance">
                         {d.watch_topic}
                       </h3>
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -152,8 +155,8 @@ export default function Archive() {
                           <Calendar className="w-3 h-3" aria-hidden="true" />
                           {new Date(d.delivered_at || d.created_at).toLocaleDateString()}
                         </span>
-                        <span className="tag">{d.section_slug}</span>
-                        <span className="tag">{d.approval_status}</span>
+                        <span className="tag capitalize">{d.section_slug.replace(/-/g, ' ')}</span>
+                        <span className="tag capitalize">{d.approval_status}</span>
                       </div>
                     </div>
                     <span className="tag tag-primary shrink-0 tabular-nums">
@@ -167,13 +170,13 @@ export default function Archive() {
                       className={
                         isExpanded
                           ? ''
-                          : 'line-clamp-2 text-sm leading-relaxed text-muted-foreground'
+                          : 'line-clamp-2 text-[14.5px] leading-relaxed text-muted-foreground'
                       }
                     >
                       {isExpanded ? (
                         <FormattedText
                           text={d.synthesis}
-                          className="drop-cap max-w-[68ch] space-y-3 font-serif text-[19px] leading-[1.6] text-foreground"
+                          className="max-w-[68ch] space-y-3 text-[16px] leading-[1.65] text-foreground"
                         />
                       ) : (
                         d.synthesis
@@ -188,39 +191,42 @@ export default function Archive() {
                     type="button"
                     onClick={() => setExpandedId(isExpanded ? null : d.id)}
                     aria-expanded={isExpanded}
-                    className="-mx-1 inline-flex items-center gap-1.5 rounded-[2px] px-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-foreground decoration-primary decoration-2 underline-offset-4 transition-colors hover:bg-mark hover:text-mark-foreground hover:underline"
+                    className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 -ml-2.5 text-[13px] font-semibold text-primary transition-colors hover:bg-tint"
                   >
                     {isExpanded ? (
                       <>
-                        Hide full digest{' '}
-                        <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
+                        Close the brief{' '}
+                        <ChevronUp className="w-4 h-4" aria-hidden="true" />
                       </>
                     ) : (
                       <>
-                        View full digest{' '}
-                        <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+                        Read the full brief{' '}
+                        <ChevronDown className="w-4 h-4" aria-hidden="true" />
                       </>
                     )}
                   </button>
                 </div>
 
                 {isExpanded && (
-                  <div className="space-y-5 border-t-2 border-foreground bg-ink-well/60 p-5 sm:p-6">
-                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground">
+                  <div className="space-y-5 border-t border-border bg-well/70 p-5 sm:p-6">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-muted-foreground">
                       <span>
-                        Thread ID <span className="text-foreground/80">{d.thread_id}</span>
+                        Run{' '}
+                        <span className="font-mono text-[11.5px] text-foreground/80">
+                          {d.thread_id}
+                        </span>
                       </span>
                       <button
                         type="button"
                         onClick={() => handleLoadRawState(d)}
-                        className="text-primary underline-offset-2 hover:underline"
+                        className="font-semibold text-primary underline-offset-2 hover:underline"
                       >
-                        Inspect checkpoint state
+                        View run details
                       </button>
                     </div>
 
                     {Boolean(rawStates[d.id]) && (
-                      <pre className="max-h-64 overflow-x-auto rounded-[2px] border border-border bg-card p-3 font-mono text-[11px] leading-relaxed text-foreground/80">
+                      <pre className="max-h-64 overflow-x-auto rounded-2xl border border-border bg-card p-3.5 font-mono text-[11.5px] leading-relaxed text-foreground/80">
                         {JSON.stringify(rawStates[d.id], null, 2)}
                       </pre>
                     )}
