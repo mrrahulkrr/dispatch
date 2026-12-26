@@ -7,19 +7,16 @@ import { ArrowRight, X } from 'lucide-react';
 
 const STAGES = [
   {
-    step: '01',
     label: 'Ingest',
     detail:
       '16 resilient connectors behind 3-failure circuit breakers, with TTL caching and SHA-256 deduplication.',
   },
   {
-    step: '02',
     label: 'Filter & ground',
     detail:
       'Embeddings and LLM relevance scoring paired with deterministic quote offsets against raw source text.',
   },
   {
-    step: '03',
     label: 'Review & deliver',
     detail:
       'Human-in-the-loop pause queue or scheduled autonomous delivery to feed, email, Slack, and webhooks.',
@@ -43,9 +40,9 @@ export function HeroOnboarding({
 
   return (
     <section className="panel overflow-hidden">
-      <div className="px-6 pt-6 sm:px-8 sm:pt-8">
+      <div className="px-6 pt-6 sm:px-9 sm:pt-8">
         <div className="flex items-start justify-between gap-4">
-          <p className="kicker">Desk Memo · {region}</p>
+          <p className="kicker">Desk memo · {region}</p>
           {hasDigests && (
             <button
               type="button"
@@ -53,13 +50,13 @@ export function HeroOnboarding({
               aria-label="Close overview"
               className="btn btn-ghost btn-sm -mr-2 -mt-1"
             >
-              <X className="w-4 h-4" />
+              <X className="h-4 w-4" />
             </button>
           )}
         </div>
 
-        <h2 className="mt-4 max-w-2xl font-serif text-3xl sm:text-[2.6rem] leading-[1.06] tracking-tight text-foreground text-balance">
-          Turn noisy global filings into <em className="italic text-primary">verified</em> briefings.
+        <h2 className="mt-5 max-w-3xl font-serif text-[2.1rem] font-semibold leading-[1.02] tracking-[-0.025em] text-foreground text-balance sm:text-[3rem]">
+          Turn noisy global filings into <span className="mark">verified</span> briefings.
         </h2>
         <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-muted-foreground text-pretty">
           Dispatch monitors Congress, Regulations.gov, the Federal Register, SEC EDGAR, arXiv, and
@@ -69,7 +66,7 @@ export function HeroOnboarding({
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <Link href="/research" className="btn btn-primary">
-            Run live briefing <ArrowRight className="w-4 h-4" />
+            Run live briefing <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
           <Link href="/studio" className="btn btn-outline">
             Open Watch Studio
@@ -77,17 +74,20 @@ export function HeroOnboarding({
         </div>
       </div>
 
-      <div className="mt-8 grid grid-cols-1 border-t border-border md:grid-cols-3">
+      <div className="mt-8 grid grid-cols-1 border-t border-border-strong md:grid-cols-3">
         {STAGES.map((stage, idx) => (
           <div
-            key={stage.step}
+            key={stage.label}
             className={clsx(
-              'px-6 py-5 sm:px-8',
-              idx > 0 && 'border-t border-border md:border-t-0 md:border-l'
+              'px-6 py-5 sm:px-9',
+              idx > 0 && 'border-t border-border md:border-l md:border-t-0'
             )}
           >
-            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-primary">
-              {stage.step} / {stage.label}
+            <p className="font-mono text-[11px] font-semibold tracking-[0.18em] text-primary">
+              {String(idx + 1).padStart(2, '0')}
+            </p>
+            <p className="mt-1.5 font-serif text-xl leading-tight tracking-tight text-foreground">
+              {stage.label}
             </p>
             <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
               {stage.detail}
@@ -96,7 +96,7 @@ export function HeroOnboarding({
         ))}
       </div>
 
-      <div className="border-t border-border px-6 py-4 sm:px-8">
+      <div className="border-t border-border px-6 py-4 sm:px-9">
         <button
           type="button"
           onClick={() => setShowTour(!showTour)}

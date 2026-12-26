@@ -98,11 +98,11 @@ export default function MyFeed() {
   if (loading) {
     return (
       <div className="max-w-3xl space-y-4 pb-20">
-        <div className="h-4 w-32 rounded-[2px] bg-secondary/50 animate-pulse" />
-        <div className="h-12 w-72 rounded-[2px] bg-secondary/40 animate-pulse" />
-        <div className="h-px bg-border" />
-        <div className="h-52 rounded-[2px] bg-card animate-pulse" />
-        <div className="h-40 rounded-[2px] bg-card animate-pulse" />
+        <div className="h-3 w-32 animate-pulse rounded-[2px] bg-primary/25" />
+        <div className="h-14 w-80 animate-pulse rounded-[2px] bg-secondary" />
+        <div className="h-0.5 bg-foreground" />
+        <div className="h-52 animate-pulse rounded-[2px] border border-border bg-card" />
+        <div className="h-40 animate-pulse rounded-[2px] border border-border bg-card" />
       </div>
     );
   }
@@ -116,7 +116,7 @@ export default function MyFeed() {
   const hasDigests = Object.keys(groupedDigests).length > 0;
 
   return (
-    <div className="max-w-3xl space-y-9 pb-20">
+    <div className="max-w-3xl space-y-10 pb-20">
       <PageHeader
         kicker={`My Feed · ${region}`}
         title="Today's briefing"
@@ -160,8 +160,8 @@ export default function MyFeed() {
       {hasDigests &&
         Object.entries(groupedDigests).map(([topic, topicDigests]) => (
           <section key={topic} className="space-y-6">
-            <div className="flex items-end justify-between gap-4 border-b border-border-strong pb-3">
-              <h2 className="font-serif text-2xl leading-tight tracking-tight text-foreground text-balance">
+            <div className="flex items-end justify-between gap-4 border-b-2 border-foreground pb-3">
+              <h2 className="font-serif text-[2rem] font-semibold leading-none tracking-[-0.02em] text-foreground text-balance">
                 {topic}
               </h2>
               <span className="tag shrink-0 tabular-nums">
@@ -185,10 +185,10 @@ export default function MyFeed() {
                         {new Date(digest.delivered_at || digest.created_at).toLocaleDateString()}
                       </span>
                     </div>
-                    <div className="mt-3 border-t-2 border-border-strong pt-4">
+                    <div className="mt-3 border-t-2 border-foreground pt-5">
                       <FormattedText
                         text={digest.synthesis}
-                        className="max-w-[68ch] space-y-3 font-serif text-[17px] leading-[1.7] text-foreground/95"
+                        className="drop-cap max-w-[68ch] space-y-3 font-serif text-[19px] leading-[1.6] text-foreground"
                       />
                     </div>
                   </div>

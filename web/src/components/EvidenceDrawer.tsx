@@ -19,27 +19,31 @@ export function VerifiedBadge({
   const partial = v.verified_count > 0 && v.verified_count < v.total_claims;
 
   return (
-    <div className="flex items-center gap-2.5">
+    <div className="flex flex-wrap items-center gap-2.5">
       <span
         className={clsx(
-          'inline-flex items-center gap-1 rounded-[2px] border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] tabular-nums',
+          'inline-flex items-center gap-1 rounded-[2px] px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] tabular-nums',
           allGood
-            ? 'border-success/50 bg-success/10 text-success'
+            ? 'bg-mark text-mark-foreground'
             : partial
-            ? 'border-primary/50 bg-primary/10 text-primary'
-            : 'border-border text-muted-foreground'
+            ? 'bg-mark/60 text-mark-foreground ring-1 ring-inset ring-mark-foreground/25'
+            : 'text-destructive ring-1 ring-inset ring-destructive/50'
         )}
       >
-        {allGood ? <ShieldCheck className="w-3 h-3" /> : <ShieldAlert className="w-3 h-3" />}
+        {allGood || partial ? (
+          <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+        ) : (
+          <ShieldAlert className="h-3 w-3" aria-hidden="true" />
+        )}
         {v.verified_count}/{v.total_claims} verified
       </span>
       {onInspect && (
         <button
           type="button"
           onClick={onInspect}
-          className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.12em] text-primary underline-offset-2 hover:underline"
+          className="inline-flex items-center gap-1 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-foreground decoration-primary decoration-2 underline-offset-[3px] transition-colors hover:bg-mark hover:text-mark-foreground hover:decoration-transparent"
         >
-          <FileSearch className="w-3 h-3" /> Inspect evidence
+          <FileSearch className="h-3 w-3" aria-hidden="true" /> Inspect evidence
         </button>
       )}
     </div>
@@ -71,7 +75,7 @@ export function EvidenceDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/60"
+      className="fixed inset-0 z-50 flex justify-end bg-foreground/55"
       onClick={onClose}
       role="presentation"
     >
@@ -80,13 +84,13 @@ export function EvidenceDrawer({
         aria-modal="true"
         aria-label="Claim-level grounding inspector"
         onClick={(e) => e.stopPropagation()}
-        className="flex h-full w-full max-w-xl flex-col border-l border-border bg-popover shadow-2xl"
+        className="flex h-full w-full max-w-xl flex-col border-l border-foreground bg-popover shadow-[-16px_0_48px_rgba(23,25,27,0.28)]"
       >
-        <header className="border-b border-border px-6 py-5">
+        <header className="border-b border-border-strong px-6 pb-5 pt-6">
           <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0 space-y-1.5">
-              <p className="kicker">Claim-level grounding inspector</p>
-              <h2 className="font-serif text-xl leading-snug text-foreground text-balance">
+            <div className="min-w-0 space-y-2">
+              <p className="kicker">Evidence docket</p>
+              <h2 className="font-serif text-[26px] font-semibold leading-[1.08] tracking-[-0.015em] text-foreground text-balance">
                 {item.title || snapshot?.title || 'Source evidence'}
               </h2>
               {item.source_url && (
@@ -96,7 +100,7 @@ export function EvidenceDrawer({
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.12em] text-primary underline-offset-2 hover:underline"
                 >
-                  <ExternalLink className="w-3 h-3" /> Open original document
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" /> Open original document
                 </a>
               )}
             </div>
@@ -106,21 +110,21 @@ export function EvidenceDrawer({
               aria-label="Close evidence inspector"
               className="btn btn-ghost btn-sm -mr-2 -mt-1"
             >
-              <X className="w-4 h-4" />
+              <X className="h-4 w-4" />
             </button>
           </div>
         </header>
 
-        <div className="flex-1 overflow-y-auto px-6 py-6 space-y-8">
-          <section className="space-y-1">
-            <div className="flex items-center justify-between gap-3 pb-2">
-              <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+        <div className="flex-1 space-y-9 overflow-y-auto px-6 py-6">
+          <section className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h3 className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-muted-foreground">
                 Extracted claims · {verification?.verified_count ?? 0}/
                 {verification?.total_claims ?? 0} verified
               </h3>
               {verification && (
-                <span className="font-mono text-[11px] tabular-nums text-primary">
-                  grounding {Math.round(verification.ground_score * 100)}%
+                <span className="border border-primary/50 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-primary tabular-nums">
+                  Grounding {Math.round(verification.ground_score * 100)}%
                 </span>
               )}
             </div>
@@ -130,13 +134,15 @@ export function EvidenceDrawer({
                 {verification.claims.map((c, idx) => (
                   <div
                     key={idx}
-                    className="space-y-2 border-b border-border py-4 last:border-b-0 last:pb-0"
+                    className="space-y-2.5 border-b border-border py-4 last:border-b-0 last:pb-0"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span
                         className={clsx(
-                          'font-mono text-[10px] font-semibold uppercase tracking-[0.12em]',
-                          c.verified ? 'text-success' : 'text-primary'
+                          'inline-flex items-center rounded-[2px] px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em]',
+                          c.verified
+                            ? 'bg-mark text-mark-foreground'
+                            : 'text-destructive ring-1 ring-inset ring-destructive/50'
                         )}
                       >
                         {c.verified ? 'Verified' : 'Unverified'} · {c.match_type}
@@ -149,7 +155,7 @@ export function EvidenceDrawer({
                     </div>
                     <p className="text-sm leading-relaxed text-foreground">{c.claim}</p>
                     {c.exact_quote && (
-                      <blockquote className="border-l border-primary/60 pl-3 font-serif text-[15px] italic leading-relaxed text-muted-foreground">
+                      <blockquote className="border-l-2 border-foreground/30 pl-3 font-serif text-[15px] italic leading-relaxed text-foreground/75">
                         &ldquo;{c.exact_quote}&rdquo;
                       </blockquote>
                     )}
@@ -157,18 +163,25 @@ export function EvidenceDrawer({
                 ))}
               </div>
             ) : (
-              <p className="pt-2 text-xs text-muted-foreground">
+              <p className="pt-1 text-xs text-muted-foreground">
                 No structured claim citations recorded for this item.
               </p>
             )}
           </section>
 
           <section className="space-y-2">
-            <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
-              Captured source snapshot
-            </h3>
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-muted-foreground">
+                Captured source snapshot
+              </h3>
+              {rawText && (
+                <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
+                  {rawText.length.toLocaleString()} chars
+                </span>
+              )}
+            </div>
             {rawText ? (
-              <div className="max-h-80 overflow-y-auto rounded-[2px] border border-border bg-ink-well p-4 font-mono text-[11.5px] leading-relaxed text-foreground/80 whitespace-pre-wrap">
+              <div className="max-h-96 overflow-y-auto rounded-[2px] border border-border bg-ink-well p-4 font-mono text-[11.5px] leading-[1.75] whitespace-pre-wrap text-foreground/85">
                 {(() => {
                   const firstMatch = verification?.claims?.find(
                     (c) =>
@@ -186,7 +199,7 @@ export function EvidenceDrawer({
                   return (
                     <>
                       {before}
-                      <mark className="bg-success/25 px-0.5 text-success">{highlight}</mark>
+                      <mark className="verified-mark">{highlight}</mark>
                       {after}
                     </>
                   );

@@ -166,7 +166,7 @@ export default function ResearchStation() {
                   type="button"
                   disabled={runActive}
                   onClick={() => setTopic(t)}
-                  className="tag transition-colors hover:border-primary hover:text-primary disabled:opacity-50"
+                  className="tag transition-colors hover:border-transparent hover:bg-mark hover:text-mark-foreground disabled:opacity-50"
                 >
                   {t}
                 </button>
@@ -218,8 +218,8 @@ export default function ResearchStation() {
       {result && (
         <div className="space-y-6">
           {result.telemetry && (
-            <div className="panel flex flex-wrap items-center gap-x-5 gap-y-1.5 px-5 py-3 font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">
-              <span className="text-foreground">Run telemetry</span>
+            <div className="panel flex flex-wrap items-center gap-x-5 gap-y-1.5 border-l-2 border-l-primary px-5 py-3 font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">
+              <span className="font-semibold text-foreground">Run telemetry</span>
               <span className="tabular-nums">
                 Tokens {result.telemetry.total_tokens.toLocaleString()}
               </span>
@@ -245,20 +245,24 @@ export default function ResearchStation() {
           {result.warnings && result.warnings.length > 0 && (
             <div
               role="alert"
-              className="space-y-1 border border-primary/40 bg-primary/10 p-4 text-xs leading-relaxed text-primary"
+              className="space-y-1 border border-destructive/50 bg-destructive/[0.06] p-4 text-xs leading-relaxed text-destructive"
             >
-              <p className="font-mono uppercase tracking-[0.16em]">Pipeline warnings</p>
+              <p className="font-mono font-semibold uppercase tracking-[0.16em]">
+                Pipeline warnings
+              </p>
               {result.warnings.map((w, i) => (
-                <p key={i}>— {w}</p>
+                <p key={i} className="text-foreground/80">
+                  — {w}
+                </p>
               ))}
             </div>
           )}
 
           {result.status === 'awaiting_review' && (
             <div className="panel flex flex-wrap items-center justify-between gap-4 p-5">
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <p className="kicker">Human review required</p>
-                <p className="font-serif text-lg text-foreground">
+                <p className="font-serif text-2xl font-medium tracking-tight text-foreground">
                   Draft paused before publication
                 </p>
                 <p className="font-mono text-[11px] text-muted-foreground">
@@ -279,19 +283,19 @@ export default function ResearchStation() {
                   {selectedSection}
                 </span>
               </div>
-              <div className="mt-3 border-t-2 border-border-strong pt-4">
+              <div className="mt-3 border-t-2 border-foreground pt-5">
                 <FormattedText
                   text={result.synthesis}
-                  className="max-w-[68ch] space-y-3 font-serif text-[17px] leading-[1.7] text-foreground/95"
+                  className="drop-cap max-w-[68ch] space-y-3 font-serif text-[19px] leading-[1.6] text-foreground"
                 />
               </div>
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-strong pb-3">
-            <h2 className="font-serif text-2xl tracking-tight text-foreground">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-foreground pb-3">
+            <h2 className="font-serif text-[2rem] font-semibold leading-none tracking-[-0.02em] text-foreground">
               Generated digest{' '}
-              <span className="font-sans text-sm font-normal text-muted-foreground">
+              <span className="font-sans text-sm font-normal tracking-normal text-muted-foreground">
                 / {result.digest_draft?.length || 0} items
               </span>
             </h2>

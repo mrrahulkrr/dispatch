@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist, Newsreader } from 'next/font/google';
+import { Geist, Fraunces } from 'next/font/google';
 import './globals.css';
 import { Sidebar } from '@/components/Sidebar';
+import { DeskBar } from '@/components/DeskBar';
 import { BackendStatusBanner } from '@/components/BackendStatusBanner';
 import { RegionProvider } from '@/lib/region-context';
 
@@ -10,8 +11,8 @@ const geistSans = Geist({
   subsets: ['latin'],
 });
 
-const newsreader = Newsreader({
-  variable: '--font-newsreader',
+const fraunces = Fraunces({
+  variable: '--font-fraunces',
   subsets: ['latin'],
   style: ['normal', 'italic'],
 });
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#1e2940',
+  themeColor: '#141618',
 };
 
 export default function RootLayout({
@@ -32,14 +33,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark bg-background">
+    <html lang="en" className="bg-background">
       <body
-        className={`${geistSans.variable} ${newsreader.variable} antialiased min-h-screen flex bg-background text-foreground`}
+        className={`${geistSans.variable} ${fraunces.variable} antialiased min-h-screen flex bg-background text-foreground`}
       >
         <RegionProvider>
           <Sidebar />
-          <main className="flex-1 flex flex-col h-screen overflow-hidden relative pt-14 lg:pt-0">
-            <div className="flex-1 overflow-y-auto px-4 py-7 sm:px-10 sm:py-9 relative">
+          <main className="relative flex h-screen flex-1 flex-col overflow-hidden pt-14 lg:pt-0">
+            <DeskBar />
+            <div className="relative flex-1 overflow-y-auto px-4 py-7 sm:px-10 sm:py-9">
               <BackendStatusBanner />
               {children}
             </div>

@@ -51,13 +51,14 @@ export function RejectedDocsPanel({
         className="panel-head w-full text-left transition-colors hover:text-foreground"
       >
         <span className="flex items-center gap-2">
-          <Filter className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
-          Filtered out ({docs.length} {docs.length === 1 ? 'doc' : 'docs'} rejected by pipeline)
+          <Filter className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+          Culled ({docs.length} {docs.length === 1 ? 'document' : 'documents'} set aside by the
+          pipeline)
         </span>
         {open ? (
-          <ChevronUp className="w-4 h-4" aria-hidden="true" />
+          <ChevronUp className="h-4 w-4" aria-hidden="true" />
         ) : (
-          <ChevronDown className="w-4 h-4" aria-hidden="true" />
+          <ChevronDown className="h-4 w-4" aria-hidden="true" />
         )}
       </button>
 
@@ -72,9 +73,9 @@ export function RejectedDocsPanel({
               >
                 <div className="min-w-0 space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="tag">{doc.drop_stage}</span>
+                    <span className="tag tag-danger">{doc.drop_stage}</span>
                     {doc.similarity_score != null && (
-                      <span className="tag tag-primary tabular-nums">
+                      <span className="tag tabular-nums">
                         sim {doc.similarity_score.toFixed(3)}
                       </span>
                     )}
@@ -93,7 +94,7 @@ export function RejectedDocsPanel({
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground hover:text-primary"
                     >
-                      <ExternalLink className="w-3 h-3" /> Link
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" /> Link
                     </a>
                   )}
                   <button
@@ -103,17 +104,17 @@ export function RejectedDocsPanel({
                     className={clsx(
                       'btn btn-sm border',
                       recovered
-                        ? 'border-success/50 bg-success/10 text-success'
-                        : 'border-primary/40 text-primary hover:bg-primary/10'
+                        ? 'border-transparent bg-mark text-mark-foreground'
+                        : 'border-foreground/35 text-foreground hover:border-transparent hover:bg-mark hover:text-mark-foreground'
                     )}
                   >
                     {recovered ? (
                       <>
-                        <Check className="w-3 h-3" /> Recovered
+                        <Check className="h-3 w-3" aria-hidden="true" /> Recovered
                       </>
                     ) : (
                       <>
-                        <RotateCcw className="w-3 h-3" /> Recover false negative
+                        <RotateCcw className="h-3 w-3" aria-hidden="true" /> Recover false negative
                       </>
                     )}
                   </button>

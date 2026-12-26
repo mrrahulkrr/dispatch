@@ -42,7 +42,7 @@ export function PipelineStepper({
         <span>LangGraph execution pipeline</span>
         {isRunning ? (
           <span className="flex items-center gap-1.5 text-primary">
-            <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" /> Processing
+            <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" /> Processing
           </span>
         ) : (
           <span className="text-success">Run complete</span>
@@ -57,18 +57,22 @@ export function PipelineStepper({
             <li
               key={step.id}
               className={clsx(
-                'flex items-center gap-2 bg-card px-3 py-2.5 text-xs',
-                done ? 'text-success' : active ? 'text-primary' : 'text-muted-foreground'
+                'flex items-center gap-2 px-3 py-2.5 text-xs',
+                active
+                  ? 'bg-mark font-medium text-mark-foreground'
+                  : done
+                  ? 'bg-card text-foreground'
+                  : 'bg-card text-muted-foreground'
               )}
             >
               {done ? (
-                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-success" aria-hidden="true" />
               ) : active ? (
-                <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin" aria-hidden="true" />
+                <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" aria-hidden="true" />
               ) : (
                 <span
                   aria-hidden="true"
-                  className="flex h-4 w-4 shrink-0 items-center justify-center rounded-[2px] border border-current/40 font-mono text-[9px] tabular-nums"
+                  className="flex h-4 w-4 shrink-0 items-center justify-center rounded-[2px] border border-border-strong font-mono text-[9px] tabular-nums"
                 >
                   {idx + 1}
                 </span>
@@ -87,14 +91,14 @@ export function PipelineStepper({
       >
         <span>Stream execution log ({logs.length} events)</span>
         {showRawLogs ? (
-          <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
+          <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
         ) : (
-          <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+          <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
         )}
       </button>
 
       {showRawLogs && (
-        <div className="max-h-48 space-y-1 overflow-y-auto border-t border-border bg-ink-well p-4 font-mono text-[11px] leading-relaxed text-success/90">
+        <div className="max-h-48 space-y-1 overflow-y-auto border-t border-border bg-ink-well p-4 font-mono text-[11px] leading-relaxed text-foreground/80">
           {logs.map((log, i) => (
             <div key={i}>{log}</div>
           ))}

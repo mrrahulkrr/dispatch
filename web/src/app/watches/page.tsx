@@ -159,7 +159,7 @@ export default function MyWatches() {
                         key={t}
                         type="button"
                         onClick={() => setTopic(t)}
-                        className="tag transition-colors hover:border-primary hover:text-primary"
+                        className="tag transition-colors hover:border-transparent hover:bg-mark hover:text-mark-foreground"
                       >
                         {t}
                       </button>
@@ -195,7 +195,7 @@ export default function MyWatches() {
                     className={clsx(
                       'cursor-pointer rounded-[var(--radius)] border p-3 text-center text-[13px] transition-colors',
                       interval === f
-                        ? 'border-primary bg-primary/10 text-primary'
+                        ? 'border-transparent bg-mark font-medium text-mark-foreground'
                         : 'border-border text-muted-foreground hover:border-border-strong hover:text-foreground'
                     )}
                   >
@@ -267,8 +267,12 @@ export default function MyWatches() {
 
       {watches.length === 0 ? (
         <div className="panel flex flex-col items-center px-6 py-16 text-center">
-          <Clock className="mb-4 h-8 w-8 text-muted-foreground/50" aria-hidden="true" />
-          <p className="font-serif text-xl text-foreground">No watches in {region} yet</p>
+          <span className="mb-4 flex h-12 w-12 items-center justify-center border border-border-strong text-muted-foreground">
+            <Clock className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <p className="font-serif text-2xl font-semibold tracking-tight text-foreground">
+            No watches in {region} yet
+          </p>
           <p className="mt-1 max-w-sm text-sm leading-relaxed text-muted-foreground">
             Create a watch to have Dispatch brief you automatically on the schedule you set.
           </p>
@@ -292,14 +296,14 @@ export default function MyWatches() {
                     Active
                   </span>
                 ) : (
-                  <span className="flex items-center gap-1.5 text-primary">
+                  <span className="flex items-center gap-1.5">
                     <Pause className="h-2.5 w-2.5" aria-hidden="true" /> Paused
                   </span>
                 )}
               </div>
 
               <div className="flex flex-1 flex-col gap-4 p-5">
-                <h3 className="font-serif text-2xl leading-tight tracking-tight text-foreground text-balance">
+                <h3 className="font-serif text-[1.7rem] font-semibold leading-[1.08] tracking-[-0.02em] text-foreground text-balance">
                   {w.watch_topic}
                 </h3>
 
@@ -354,10 +358,7 @@ export default function MyWatches() {
                     <button
                       type="button"
                       onClick={() => handleToggle(w.id)}
-                      className={clsx(
-                        'btn btn-ghost btn-sm',
-                        w.is_active ? 'text-primary hover:text-primary' : 'text-success hover:text-success'
-                      )}
+                      className={clsx('btn-sm', w.is_active ? 'btn btn-ghost' : 'btn btn-outline')}
                     >
                       {w.is_active ? (
                         <Pause className="w-3.5 h-3.5" aria-hidden="true" />

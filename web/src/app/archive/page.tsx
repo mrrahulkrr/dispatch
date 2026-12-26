@@ -124,14 +124,16 @@ export default function Archive() {
       </p>
 
       {filteredDigests.length === 0 ? (
-        <div className="panel flex flex-col items-center gap-3 px-6 py-14 text-center">
-          <FileText className="w-8 h-8 text-muted-foreground/50" aria-hidden="true" />
+        <div className="panel flex flex-col items-center gap-3 px-6 py-16 text-center">
+          <span className="flex h-12 w-12 items-center justify-center border border-border-strong text-muted-foreground">
+            <FileText className="h-5 w-5" aria-hidden="true" />
+          </span>
           <p className="text-sm text-muted-foreground">
             No digests found matching your criteria.
           </p>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-5">
           {filteredDigests.map((d) => {
             const isExpanded = expandedId === d.id;
             return (
@@ -142,7 +144,7 @@ export default function Archive() {
                 <div className="space-y-3 p-5 sm:p-6">
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0 space-y-2">
-                      <h3 className="font-serif text-xl leading-snug tracking-tight text-foreground text-balance">
+                      <h3 className="font-serif text-[1.6rem] font-semibold leading-[1.1] tracking-[-0.015em] text-foreground text-balance">
                         {d.watch_topic}
                       </h3>
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -171,7 +173,7 @@ export default function Archive() {
                       {isExpanded ? (
                         <FormattedText
                           text={d.synthesis}
-                          className="max-w-[68ch] space-y-3 font-serif text-[17px] leading-[1.7] text-foreground/95"
+                          className="drop-cap max-w-[68ch] space-y-3 font-serif text-[19px] leading-[1.6] text-foreground"
                         />
                       ) : (
                         d.synthesis
@@ -186,7 +188,7 @@ export default function Archive() {
                     type="button"
                     onClick={() => setExpandedId(isExpanded ? null : d.id)}
                     aria-expanded={isExpanded}
-                    className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-primary transition-colors hover:text-foreground"
+                    className="-mx-1 inline-flex items-center gap-1.5 rounded-[2px] px-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-foreground decoration-primary decoration-2 underline-offset-4 transition-colors hover:bg-mark hover:text-mark-foreground hover:underline"
                   >
                     {isExpanded ? (
                       <>
@@ -203,7 +205,7 @@ export default function Archive() {
                 </div>
 
                 {isExpanded && (
-                  <div className="space-y-5 border-t border-border bg-ink-well/40 p-5 sm:p-6">
+                  <div className="space-y-5 border-t-2 border-foreground bg-ink-well/60 p-5 sm:p-6">
                     <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground">
                       <span>
                         Thread ID <span className="text-foreground/80">{d.thread_id}</span>
@@ -218,7 +220,7 @@ export default function Archive() {
                     </div>
 
                     {Boolean(rawStates[d.id]) && (
-                      <pre className="max-h-64 overflow-x-auto rounded-[2px] border border-border bg-ink-well p-3 font-mono text-[11px] leading-relaxed text-success/90">
+                      <pre className="max-h-64 overflow-x-auto rounded-[2px] border border-border bg-card p-3 font-mono text-[11px] leading-relaxed text-foreground/80">
                         {JSON.stringify(rawStates[d.id], null, 2)}
                       </pre>
                     )}

@@ -242,9 +242,9 @@ export default function WatchStudioPage() {
                     aria-pressed={active}
                     onClick={() => toggleTool(t.name)}
                     className={clsx(
-                      'truncate border px-2.5 py-2 text-left font-mono text-[11px] transition-colors',
+                      'truncate rounded-[2px] border px-2.5 py-2 text-left font-mono text-[11px] transition-colors',
                       active
-                        ? 'border-primary bg-primary/10 text-primary'
+                        ? 'border-transparent bg-mark font-medium text-mark-foreground'
                         : 'border-border text-muted-foreground hover:border-border-strong hover:text-foreground'
                     )}
                   >
@@ -301,7 +301,7 @@ export default function WatchStudioPage() {
                 type="button"
                 onClick={handleDryRun}
                 disabled={runningDry}
-                className="btn btn-outline text-primary"
+                className="btn btn-outline"
               >
                 {runningDry ? (
                   <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -347,14 +347,16 @@ export default function WatchStudioPage() {
           </div>
           <div className="space-y-5 p-5 sm:p-6">
             {dryRunResult.synthesis && (
-              <p className="max-w-[68ch] font-serif text-[17px] leading-[1.7] text-foreground/95">
+              <p className="max-w-[68ch] font-serif text-[19px] leading-[1.6] text-foreground">
                 {dryRunResult.synthesis}
               </p>
             )}
             {dryRunResult.digest_draft?.map((item, idx) => (
-              <div key={idx} className="space-y-2 border-t border-border pt-4">
+              <div key={idx} className="space-y-2 border-t border-border-strong pt-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h4 className="font-serif text-lg text-foreground">{item.title}</h4>
+                  <h4 className="max-w-[52ch] font-serif text-[1.25rem] font-medium leading-snug text-foreground text-balance">
+                    {item.title}
+                  </h4>
                   <VerifiedBadge item={item} />
                 </div>
                 <p className="text-xs leading-relaxed text-foreground/85">{item.summary}</p>
@@ -371,8 +373,10 @@ export default function WatchStudioPage() {
       )}
 
       <section className="space-y-4">
-        <div className="flex items-end justify-between gap-4 border-b border-border-strong pb-3">
-          <h2 className="font-serif text-2xl tracking-tight text-foreground">Registered agents</h2>
+        <div className="flex items-end justify-between gap-4 border-b-2 border-foreground pb-3">
+          <h2 className="font-serif text-[2rem] font-semibold leading-none tracking-[-0.02em] text-foreground">
+            Registered agents
+          </h2>
           <span className="tag tabular-nums">{agents.length}</span>
         </div>
         {loading ? (
@@ -382,7 +386,9 @@ export default function WatchStudioPage() {
             {agents.map((a) => (
               <article key={a.slug} className="panel space-y-3 p-5">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-serif text-lg leading-tight text-foreground">{a.name}</h3>
+                  <h3 className="font-serif text-[1.3rem] font-medium leading-tight tracking-tight text-foreground">
+                    {a.name}
+                  </h3>
                   <div className="flex shrink-0 items-center gap-1.5">
                     <span className="tag">{a.region}</span>
                     <span className={`tag ${a.is_builtin ? '' : 'tag-primary'}`}>
@@ -391,12 +397,9 @@ export default function WatchStudioPage() {
                   </div>
                 </div>
                 <p className="text-xs leading-relaxed text-muted-foreground">{a.description}</p>
-                <div className="flex flex-wrap gap-1 pt-1">
+                <div className="flex flex-wrap gap-x-3 gap-y-1 border-t border-border pt-3">
                   {a.mcp_tools.map((t) => (
-                    <span
-                      key={t}
-                      className="font-mono text-[10px] text-muted-foreground/80"
-                    >
+                    <span key={t} className="font-mono text-[10px] text-muted-foreground">
                       {t}
                     </span>
                   ))}

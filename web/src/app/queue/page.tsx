@@ -127,9 +127,13 @@ export default function HumanReviewQueue() {
       />
 
       {pending.length === 0 ? (
-        <div className="panel flex flex-col items-center gap-3 px-6 py-14 text-center">
-          <CheckCircle className="w-8 h-8 text-success" aria-hidden="true" />
-          <h2 className="font-serif text-2xl text-foreground">All caught up</h2>
+        <div className="panel flex flex-col items-center gap-3 px-6 py-16 text-center">
+          <span className="flex h-12 w-12 items-center justify-center bg-mark text-mark-foreground">
+            <CheckCircle className="h-6 w-6" aria-hidden="true" />
+          </span>
+          <h2 className="mt-1 font-serif text-3xl font-semibold tracking-tight text-foreground">
+            Desk clear
+          </h2>
           <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
             No LangGraph checkpoints are currently paused for human review. Run a query in
             Research Station with review enabled to test HITL editing.
@@ -141,14 +145,14 @@ export default function HumanReviewQueue() {
       ) : (
         <div className="space-y-6">
           <div className="panel flex flex-col items-center justify-between gap-3 px-5 py-4 sm:flex-row">
-            <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
-              {pending.length} {pending.length === 1 ? 'draft' : 'drafts'} pending
+            <span className="kicker">
+              {pending.length} {pending.length === 1 ? 'draft' : 'drafts'} awaiting sign-off
             </span>
             <select
               value={selectedRun}
               onChange={(e) => setSelectedRun(e.target.value)}
               aria-label="Select pending draft"
-              className="field w-full sm:w-auto"
+              className="field w-full text-[13px] sm:w-auto sm:max-w-md"
             >
               {pending.map((p) => (
                 <option key={p.run_id} value={p.run_id}>
@@ -160,9 +164,9 @@ export default function HumanReviewQueue() {
 
           {draft && !draft._error ? (
             <div className="space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <h2 className="font-serif text-2xl tracking-tight text-foreground">
-                  Draft content
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-foreground pb-4">
+                <h2 className="font-serif text-[2rem] font-semibold leading-none tracking-[-0.02em] text-foreground">
+                  Draft on the desk
                 </h2>
                 <div className="flex flex-wrap gap-2">
                   <button
@@ -206,7 +210,7 @@ export default function HumanReviewQueue() {
                   aria-label="Executive summary"
                   value={draft.synthesis || ''}
                   onChange={(e) => setDraft({ ...draft, synthesis: e.target.value })}
-                  className="min-h-[110px] w-full resize-y bg-transparent p-5 font-serif text-[17px] leading-[1.7] text-foreground focus:outline-none"
+                  className="min-h-[120px] w-full resize-y bg-transparent p-5 font-serif text-[19px] leading-[1.6] text-foreground focus:outline-none focus:ring-2 focus:ring-inset focus:ring-mark"
                 />
               </section>
 
@@ -217,9 +221,9 @@ export default function HumanReviewQueue() {
                     key={idx}
                     className="panel space-y-4 p-5 transition-colors focus-within:border-border-strong"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
                       {item.title && (
-                        <h3 className="font-serif text-lg leading-snug text-foreground">
+                        <h3 className="max-w-[52ch] font-serif text-[1.35rem] font-medium leading-[1.18] tracking-[-0.01em] text-foreground text-balance">
                           {item.title}
                         </h3>
                       )}
@@ -232,7 +236,7 @@ export default function HumanReviewQueue() {
                       aria-label={item.title ? `${item.title} summary` : 'Item summary'}
                       value={item.summary}
                       onChange={(e) => handleEditSummary(idx, 'summary', e.target.value)}
-                      className="min-h-[100px] w-full resize-y bg-transparent text-sm leading-relaxed text-foreground focus:outline-none"
+                      className="min-h-[100px] w-full resize-y rounded-[2px] bg-transparent p-1 text-[14px] leading-relaxed text-foreground focus:outline-none focus:ring-2 focus:ring-inset focus:ring-mark"
                     />
                     <div className="border-t border-border-strong pt-4">
                       <p className="kicker mb-2">Impact</p>
@@ -240,7 +244,7 @@ export default function HumanReviewQueue() {
                         aria-label={item.title ? `${item.title} impact` : 'Item impact note'}
                         value={item.impact_note}
                         onChange={(e) => handleEditSummary(idx, 'impact_note', e.target.value)}
-                        className="min-h-[60px] w-full resize-y bg-transparent text-sm leading-relaxed text-foreground/90 focus:outline-none"
+                        className="min-h-[60px] w-full resize-y rounded-[2px] bg-transparent p-1 text-[14px] leading-relaxed text-foreground/90 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-mark"
                       />
                     </div>
                   </section>

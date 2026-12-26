@@ -71,10 +71,10 @@ export default function EvalAndDriftPage() {
 
       <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius)] border border-border bg-border md:grid-cols-4">
         <div className="bg-card p-5">
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+          <p className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
             Live precision
           </p>
-          <p className="mt-2 font-serif text-4xl leading-none tracking-tight text-foreground tabular-nums">
+          <p className="mt-3 font-serif text-[2.6rem] font-semibold leading-none tracking-[-0.02em] text-foreground tabular-nums">
             {fb?.precision != null ? `${(fb.precision * 100).toFixed(1)}%` : '—'}
           </p>
           <p className="mt-2 text-xs text-muted-foreground">
@@ -82,10 +82,10 @@ export default function EvalAndDriftPage() {
           </p>
         </div>
         <div className="bg-card p-5">
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+          <p className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
             Recall proxy
           </p>
-          <p className="mt-2 font-serif text-4xl leading-none tracking-tight text-foreground tabular-nums">
+          <p className="mt-3 font-serif text-[2.6rem] font-semibold leading-none tracking-[-0.02em] text-foreground tabular-nums">
             {fb?.recall_proxy != null ? `${(fb.recall_proxy * 100).toFixed(1)}%` : '—'}
           </p>
           <p className="mt-2 text-xs text-muted-foreground">
@@ -93,19 +93,19 @@ export default function EvalAndDriftPage() {
           </p>
         </div>
         <div className="bg-card p-5">
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+          <p className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
             Live F1 score
           </p>
-          <p className="mt-2 font-serif text-4xl leading-none tracking-tight text-primary tabular-nums">
+          <p className="mt-3 font-serif text-[2.6rem] font-semibold leading-none tracking-[-0.02em] text-primary tabular-nums">
             {fb?.f1 != null ? `${(fb.f1 * 100).toFixed(1)}%` : '—'}
           </p>
           <p className="mt-2 text-xs text-muted-foreground">{fb?.total ?? 0} analyst signals</p>
         </div>
         <div className="bg-card p-5">
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+          <p className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
             HITL agreement
           </p>
-          <p className="mt-2 font-serif text-4xl leading-none tracking-tight text-foreground tabular-nums">
+          <p className="mt-3 whitespace-nowrap font-serif text-[2rem] font-semibold leading-none tracking-[-0.02em] text-foreground tabular-nums">
             {hitl ? `${hitl.approve}A / ${hitl.edit}E / ${hitl.reject}R` : '—'}
           </p>
           <p className="mt-2 text-xs text-muted-foreground">Approve / edit / reject logs</p>
@@ -122,7 +122,7 @@ export default function EvalAndDriftPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left">
+              <tr className="border-b border-foreground text-left">
                 {['Agent', 'Region', 'Golden docs', 'Precision', 'Recall', 'F1'].map((h, i) => (
                   <th
                     key={h}
@@ -138,7 +138,7 @@ export default function EvalAndDriftPage() {
             </thead>
             <tbody>
               {data?.sections.map((s) => (
-                <tr key={s.slug} className="border-t border-border hover:bg-secondary/40">
+                <tr key={s.slug} className="border-t border-border hover:bg-ink-well/60">
                   <td className="px-4 py-3 font-medium text-foreground">{s.name}</td>
                   <td className="px-4 py-3 font-mono text-[11px] text-muted-foreground">
                     {s.region}
@@ -152,7 +152,11 @@ export default function EvalAndDriftPage() {
                   <td className="px-4 py-3 text-right font-mono text-xs tabular-nums">
                     {s.recall != null ? s.recall.toFixed(3) : '—'}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-xs font-semibold tabular-nums text-primary">
+                  <td
+                    className={`px-4 py-3 text-right font-mono text-xs font-semibold tabular-nums ${
+                      s.f1 != null ? 'text-primary' : 'text-muted-foreground'
+                    }`}
+                  >
                     {s.f1 != null ? s.f1.toFixed(3) : 'Not run'}
                   </td>
                 </tr>
@@ -210,8 +214,8 @@ export default function EvalAndDriftPage() {
                   onClick={() => handlePromote(item.id)}
                   className={`btn btn-sm shrink-0 border ${
                     item.promoted_to_golden
-                      ? 'border-success/50 bg-success/10 text-success'
-                      : 'border-primary/40 text-primary hover:bg-primary/10'
+                      ? 'border-transparent bg-mark text-mark-foreground'
+                      : 'border-foreground/35 text-foreground hover:border-transparent hover:bg-mark hover:text-mark-foreground'
                   }`}
                 >
                   {item.promoted_to_golden ? (

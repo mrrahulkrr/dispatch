@@ -61,10 +61,10 @@ export default function TelemetryAnalyticsPage() {
 
       <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius)] border border-border bg-border md:grid-cols-4">
         <div className="bg-card p-5">
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+          <p className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
             Tracked runs
           </p>
-          <p className="mt-2 font-serif text-4xl leading-none tracking-tight text-foreground tabular-nums">
+          <p className="mt-3 font-serif text-[2.6rem] font-semibold leading-none tracking-[-0.02em] text-foreground tabular-nums">
             {totals?.tracked_runs ?? 0}
           </p>
           <p className="mt-2 text-xs text-muted-foreground">
@@ -72,19 +72,19 @@ export default function TelemetryAnalyticsPage() {
           </p>
         </div>
         <div className="bg-card p-5">
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+          <p className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
             Total tokens
           </p>
-          <p className="mt-2 font-serif text-4xl leading-none tracking-tight text-foreground tabular-nums">
+          <p className="mt-3 font-serif text-[2.6rem] font-semibold leading-none tracking-[-0.02em] text-foreground tabular-nums">
             {(totals?.total_tokens ?? 0).toLocaleString()}
           </p>
           <p className="mt-2 text-xs text-muted-foreground">{totals?.llm_calls ?? 0} LLM calls</p>
         </div>
         <div className="bg-card p-5">
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+          <p className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
             Total est. cost
           </p>
-          <p className="mt-2 font-serif text-4xl leading-none tracking-tight text-primary tabular-nums">
+          <p className="mt-3 font-serif text-[2.6rem] font-semibold leading-none tracking-[-0.02em] text-primary tabular-nums">
             ${(totals?.total_usd_cost ?? 0).toFixed(4)}
           </p>
           <p className="mt-2 text-xs text-muted-foreground">
@@ -92,10 +92,10 @@ export default function TelemetryAnalyticsPage() {
           </p>
         </div>
         <div className="bg-card p-5">
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+          <p className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
             Failover rate
           </p>
-          <p className="mt-2 font-serif text-4xl leading-none tracking-tight text-foreground tabular-nums">
+          <p className="mt-3 font-serif text-[2.6rem] font-semibold leading-none tracking-[-0.02em] text-foreground tabular-nums">
             {((totals?.fallback_rate ?? 0) * 100).toFixed(1)}%
           </p>
           <p className="mt-2 text-xs text-muted-foreground">
@@ -227,13 +227,13 @@ export default function TelemetryAnalyticsPage() {
             telemetry.top_entities.map((ent) => (
               <span
                 key={ent.entity_key}
-                className="inline-flex items-center gap-2 border border-border px-2.5 py-1 text-xs text-foreground"
+                className="inline-flex items-center gap-2 rounded-[2px] border border-border bg-card px-2 py-1 text-xs text-foreground"
               >
                 <span className="font-medium">{ent.entity_name}</span>
                 <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
                   {ent.entity_type}
                 </span>
-                <span className="font-mono text-[10px] tabular-nums text-primary">
+                <span className="bg-mark px-1 font-mono text-[10px] font-semibold tabular-nums text-mark-foreground">
                   {ent.mention_count}
                 </span>
               </span>
