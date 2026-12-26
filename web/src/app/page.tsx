@@ -14,6 +14,7 @@ import { DigestItemCard } from '@/components/DigestItemCard';
 import { EvidenceDrawer } from '@/components/EvidenceDrawer';
 import { FormattedText } from '@/components/FormattedText';
 import { HeroOnboarding } from '@/components/HeroOnboarding';
+import { PageHeader } from '@/components/PageHeader';
 import { RejectedDocsPanel } from '@/components/RejectedDocsPanel';
 import { HelpCircle, RefreshCw } from 'lucide-react';
 
@@ -96,10 +97,12 @@ export default function MyFeed() {
 
   if (loading) {
     return (
-      <div className="max-w-4xl mx-auto space-y-4 pb-20">
-        <div className="h-10 w-56 rounded-lg bg-secondary/40 animate-pulse" />
-        <div className="h-44 rounded-2xl bg-secondary/30 animate-pulse" />
-        <div className="h-36 rounded-xl bg-secondary/25 animate-pulse" />
+      <div className="max-w-3xl space-y-4 pb-20">
+        <div className="h-4 w-32 rounded-[2px] bg-secondary/50 animate-pulse" />
+        <div className="h-12 w-72 rounded-[2px] bg-secondary/40 animate-pulse" />
+        <div className="h-px bg-border" />
+        <div className="h-52 rounded-[2px] bg-card animate-pulse" />
+        <div className="h-40 rounded-[2px] bg-card animate-pulse" />
       </div>
     );
   }
@@ -113,34 +116,39 @@ export default function MyFeed() {
   const hasDigests = Object.keys(groupedDigests).length > 0;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 pb-20">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold glow-text text-foreground mb-1.5">My Feed</h1>
-          <p className="text-sm text-muted-foreground">
-            Verified intelligence briefings across your <strong className="text-foreground">{region}</strong> watches.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          {hasDigests && (
+    <div className="max-w-3xl space-y-9 pb-20">
+      <PageHeader
+        kicker={`My Feed · ${region}`}
+        title="Today's briefing"
+        description={
+          <>
+            Verified intelligence across your{' '}
+            <strong className="font-semibold text-foreground">{region}</strong> watches.
+          </>
+        }
+        actions={
+          <>
+            {hasDigests && (
+              <button
+                type="button"
+                onClick={() => setShowHero((prev) => !prev)}
+                className="btn btn-outline btn-sm"
+                aria-expanded={showHero}
+              >
+                <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                {showHero ? 'Hide overview' : 'How Dispatch works'}
+              </button>
+            )}
             <button
               type="button"
-              onClick={() => setShowHero((prev) => !prev)}
-              className="text-xs flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border hover:border-primary/40 text-muted-foreground hover:text-foreground transition-colors"
+              onClick={() => loadFeed(region)}
+              className="btn btn-outline btn-sm"
             >
-              <HelpCircle className="w-3.5 h-3.5" />
-              {showHero ? 'Hide Overview' : 'How Dispatch Works'}
+              <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" /> Refresh
             </button>
-          )}
-          <button
-            type="button"
-            onClick={() => loadFeed(region)}
-            className="text-xs flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border hover:border-primary/40 text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <RefreshCw className="w-3.5 h-3.5" /> Refresh
-          </button>
-        </div>
-      </header>
+          </>
+        }
+      />
 
       <HeroOnboarding
         region={region}
@@ -151,28 +159,38 @@ export default function MyFeed() {
 
       {hasDigests &&
         Object.entries(groupedDigests).map(([topic, topicDigests]) => (
-          <section key={topic} className="space-y-4 pt-2">
-            <div className="flex items-center gap-2.5 border-b border-border/60 pb-2">
-              <div className="w-2 h-2 rounded-full bg-primary" />
-              <h2 className="text-lg font-semibold text-foreground">{topic}</h2>
-              <span className="text-xs text-muted-foreground px-2 py-0.5 rounded-full bg-secondary">
-                {topicDigests.reduce((sum, d) => sum + (d.digest_draft?.length || 0), 0)} items
+          <section key={topic} className="space-y-6">
+            <div className="flex items-end justify-between gap-4 border-b border-border-strong pb-3">
+              <h2 className="font-serif text-2xl leading-tight tracking-tight text-foreground text-balance">
+                {topic}
+              </h2>
+              <span className="tag shrink-0 tabular-nums">
+                {topicDigests.reduce((sum, d) => sum + (d.digest_draft?.length || 0), 0)}{' '}
+                {topicDigests.reduce((sum, d) => sum + (d.digest_draft?.length || 0), 0) === 1
+                  ? 'item'
+                  : 'items'}
               </span>
             </div>
 
             {topicDigests.map((digest) => (
-              <div key={digest.id} className="space-y-4">
+              <div key={digest.id} className="space-y-5">
                 {digest.synthesis && (
-                  <div className="glass-panel rounded-xl p-5 border-l-4 border-l-primary">
-                    <div className="flex items-center justify-between gap-2 mb-2">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-primary">
-                        Executive Summary • {digest.section_slug}
-                      </p>
-                      <span className="text-[11px] text-muted-foreground">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <p className="kicker">Executive summary</p>
+                      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                        {digest.section_slug}
+                      </span>
+                      <span className="ml-auto font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground tabular-nums">
                         {new Date(digest.delivered_at || digest.created_at).toLocaleDateString()}
                       </span>
                     </div>
-                    <FormattedText text={digest.synthesis} />
+                    <div className="mt-3 border-t-2 border-border-strong pt-4">
+                      <FormattedText
+                        text={digest.synthesis}
+                        className="max-w-[68ch] space-y-3 font-serif text-[17px] leading-[1.7] text-foreground/95"
+                      />
+                    </div>
                   </div>
                 )}
 

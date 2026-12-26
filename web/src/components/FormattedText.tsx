@@ -18,7 +18,7 @@ function renderInlineBold(text: string): React.ReactNode[] {
 
 export function FormattedText({
   text,
-  className = 'text-sm text-foreground/90 leading-relaxed prose-measure',
+  className = 'max-w-[68ch] space-y-2 text-sm leading-relaxed text-foreground/85',
 }: {
   text?: string | null;
   className?: string;

@@ -14,6 +14,7 @@ import { useRegion } from '@/lib/region-context';
 import { DigestItemCard } from '@/components/DigestItemCard';
 import { EvidenceDrawer } from '@/components/EvidenceDrawer';
 import { FormattedText } from '@/components/FormattedText';
+import { PageHeader } from '@/components/PageHeader';
 import { RejectedDocsPanel } from '@/components/RejectedDocsPanel';
 import { Search, Loader2, Calendar, FileText, ChevronDown, ChevronUp } from 'lucide-react';
 
@@ -54,7 +55,7 @@ export default function Archive() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-full">
-        <Loader2 className="animate-spin w-8 h-8 text-primary" />
+        <Loader2 className="animate-spin w-8 h-8 text-primary" aria-hidden="true" />
       </div>
     );
   }
@@ -73,34 +74,44 @@ export default function Archive() {
   });
 
   return (
-    <div className="max-w-5xl mx-auto pb-20">
-      <header className="mb-10">
-        <h1 className="text-3xl font-bold glow-text mb-2">📚 Archive ({region})</h1>
-        <p className="text-muted-foreground">Searchable history of every delivered digest and verified evidence.</p>
-      </header>
+    <div className="max-w-4xl pb-20">
+      <PageHeader
+        kicker={`Archive · ${region}`}
+        title="The archive"
+        description="Searchable history of every delivered digest and its verified evidence."
+      />
 
-      <div className="glass-panel p-6 rounded-xl border border-border/50 mb-10 flex flex-col md:flex-row gap-4">
-        <div className="flex-1 relative">
-          <Search className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+      <div className="panel mb-6 flex flex-col gap-3 p-4 md:flex-row">
+        <div className="relative flex-1">
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden="true"
+          />
+          <label htmlFor="archive-search" className="sr-only">
+            Search across all digests
+          </label>
           <input
+            id="archive-search"
             type="text"
             placeholder="Search across all digests..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-background/50 border border-border rounded-md pl-10 pr-4 py-2 text-foreground focus:outline-none focus:border-primary/50"
+            className="field pl-9"
           />
         </div>
         <div className="w-full md:w-64">
+          <label htmlFor="archive-agent" className="sr-only">
+            Filter by agent
+          </label>
           <select
+            id="archive-agent"
             value={selectedAgent}
             onChange={(e) => setSelectedAgent(e.target.value)}
-            className="w-full bg-background/50 border border-border rounded-md px-3 py-2 text-foreground focus:outline-none focus:border-primary/50"
+            className="field"
           >
-            <option value="All" className="bg-background">
-              All Agents
-            </option>
+            <option value="All">All agents</option>
             {sections.map((s) => (
-              <option key={s.slug} value={s.slug} className="bg-background">
+              <option key={s.slug} value={s.slug}>
                 {s.name}
               </option>
             ))}
@@ -108,79 +119,106 @@ export default function Archive() {
         </div>
       </div>
 
-      <div className="text-sm text-muted-foreground mb-4 font-medium">
+      <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground tabular-nums">
         Showing {filteredDigests.length} results
-      </div>
+      </p>
 
       {filteredDigests.length === 0 ? (
-        <div className="glass-panel p-12 text-center rounded-xl border border-dashed border-border/50">
-          <FileText className="w-12 h-12 mx-auto mb-4 opacity-20 text-muted-foreground" />
-          <p className="text-muted-foreground">No digests found matching your criteria.</p>
+        <div className="panel flex flex-col items-center gap-3 px-6 py-14 text-center">
+          <FileText className="w-8 h-8 text-muted-foreground/50" aria-hidden="true" />
+          <p className="text-sm text-muted-foreground">
+            No digests found matching your criteria.
+          </p>
         </div>
       ) : (
         <div className="space-y-4">
           {filteredDigests.map((d) => {
             const isExpanded = expandedId === d.id;
             return (
-              <div
+              <article
                 key={d.id}
-                className="glass-panel p-6 rounded-xl border border-border hover:border-primary/30 transition-colors"
+                className="panel overflow-hidden transition-colors hover:border-border-strong"
               >
-                <div className="flex justify-between items-start mb-4">
-                  <div>
-                    <h3 className="text-lg font-bold text-foreground">{d.watch_topic}</h3>
-                    <div className="flex items-center gap-3 text-xs text-muted-foreground mt-1">
-                      <span className="flex items-center gap-1">
-                        <Calendar className="w-3 h-3" />{' '}
-                        {new Date(d.delivered_at || d.created_at).toLocaleString()}
-                      </span>
-                      <span>•</span>
-                      <span className="bg-secondary/50 px-2 py-0.5 rounded">{d.section_slug}</span>
-                      <span className="bg-secondary/50 px-2 py-0.5 rounded uppercase">{d.approval_status}</span>
+                <div className="space-y-3 p-5 sm:p-6">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0 space-y-2">
+                      <h3 className="font-serif text-xl leading-snug tracking-tight text-foreground text-balance">
+                        {d.watch_topic}
+                      </h3>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="tag">
+                          <Calendar className="w-3 h-3" aria-hidden="true" />
+                          {new Date(d.delivered_at || d.created_at).toLocaleDateString()}
+                        </span>
+                        <span className="tag">{d.section_slug}</span>
+                        <span className="tag">{d.approval_status}</span>
+                      </div>
                     </div>
+                    <span className="tag tag-primary shrink-0 tabular-nums">
+                      {d.digest_draft?.length || 0}{' '}
+                      {(d.digest_draft?.length || 0) === 1 ? 'item' : 'items'}
+                    </span>
                   </div>
-                  <div className="text-xs bg-primary/10 text-primary px-3 py-1 rounded-full font-medium">
-                    {d.digest_draft?.length || 0} items
-                  </div>
+
+                  {d.synthesis && (
+                    <div
+                      className={
+                        isExpanded
+                          ? ''
+                          : 'line-clamp-2 text-sm leading-relaxed text-muted-foreground'
+                      }
+                    >
+                      {isExpanded ? (
+                        <FormattedText
+                          text={d.synthesis}
+                          className="max-w-[68ch] space-y-3 font-serif text-[17px] leading-[1.7] text-foreground/95"
+                        />
+                      ) : (
+                        d.synthesis
+                          .replace(/\*\*/g, '')
+                          .replace(/^[-*]\s+/gm, '')
+                          .replace(/\s+/g, ' ')
+                      )}
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => setExpandedId(isExpanded ? null : d.id)}
+                    aria-expanded={isExpanded}
+                    className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-primary transition-colors hover:text-foreground"
+                  >
+                    {isExpanded ? (
+                      <>
+                        Hide full digest{' '}
+                        <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
+                      </>
+                    ) : (
+                      <>
+                        View full digest{' '}
+                        <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+                      </>
+                    )}
+                  </button>
                 </div>
 
-                {d.synthesis && (
-                  <div className={`text-sm text-muted-foreground mb-4 ${isExpanded ? '' : 'line-clamp-2'}`}>
-                    {isExpanded ? <FormattedText text={d.synthesis} /> : d.synthesis}
-                  </div>
-                )}
-
-                <button
-                  onClick={() => setExpandedId(isExpanded ? null : d.id)}
-                  className="text-sm text-primary hover:underline font-medium inline-flex items-center gap-1"
-                >
-                  {isExpanded ? (
-                    <>
-                      Hide Full Digest <ChevronUp className="w-4 h-4" />
-                    </>
-                  ) : (
-                    <>
-                      View Full Digest <ChevronDown className="w-4 h-4" />
-                    </>
-                  )}
-                </button>
-
                 {isExpanded && (
-                  <div className="mt-6 pt-4 border-t border-border/50 space-y-4">
-                    <div className="flex items-center justify-between text-xs text-muted-foreground">
+                  <div className="space-y-5 border-t border-border bg-ink-well/40 p-5 sm:p-6">
+                    <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground">
                       <span>
-                        Thread ID: <code>{d.thread_id}</code>
+                        Thread ID <span className="text-foreground/80">{d.thread_id}</span>
                       </span>
                       <button
+                        type="button"
                         onClick={() => handleLoadRawState(d)}
-                        className="text-primary hover:underline"
+                        className="text-primary underline-offset-2 hover:underline"
                       >
-                        Inspect Checkpoint State
+                        Inspect checkpoint state
                       </button>
                     </div>
 
                     {Boolean(rawStates[d.id]) && (
-                      <pre className="p-3 rounded bg-black/60 text-xs text-green-400 overflow-x-auto max-h-64">
+                      <pre className="max-h-64 overflow-x-auto rounded-[2px] border border-border bg-ink-well p-3 font-mono text-[11px] leading-relaxed text-success/90">
                         {JSON.stringify(rawStates[d.id], null, 2)}
                       </pre>
                     )}
@@ -204,7 +242,7 @@ export default function Archive() {
                     />
                   </div>
                 )}
-              </div>
+              </article>
             );
           })}
         </div>

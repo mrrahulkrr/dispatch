@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect } from 'react';
+import clsx from 'clsx';
 import { ShieldCheck, ShieldAlert, X, ExternalLink, FileSearch } from 'lucide-react';
 import type { DigestItem, SourceSnapshot } from '@/lib/api';
 
@@ -17,26 +19,27 @@ export function VerifiedBadge({
   const partial = v.verified_count > 0 && v.verified_count < v.total_claims;
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2.5">
       <span
-        className={`text-[11px] font-medium inline-flex items-center gap-1 px-2 py-0.5 rounded-full border ${
+        className={clsx(
+          'inline-flex items-center gap-1 rounded-[2px] border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] tabular-nums',
           allGood
-            ? 'bg-green-500/10 text-green-400 border-green-500/30'
+            ? 'border-success/50 bg-success/10 text-success'
             : partial
-            ? 'bg-yellow-500/10 text-yellow-300 border-yellow-500/30'
-            : 'bg-zinc-500/10 text-zinc-400 border-zinc-500/30'
-        }`}
+            ? 'border-primary/50 bg-primary/10 text-primary'
+            : 'border-border text-muted-foreground'
+        )}
       >
         {allGood ? <ShieldCheck className="w-3 h-3" /> : <ShieldAlert className="w-3 h-3" />}
-        {v.verified_count}/{v.total_claims} Claims Verified
+        {v.verified_count}/{v.total_claims} verified
       </span>
       {onInspect && (
         <button
           type="button"
           onClick={onInspect}
-          className="text-[11px] inline-flex items-center gap-1 text-primary hover:underline"
+          className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.12em] text-primary underline-offset-2 hover:underline"
         >
-          <FileSearch className="w-3 h-3" /> Inspect Evidence
+          <FileSearch className="w-3 h-3" /> Inspect evidence
         </button>
       )}
     </div>
@@ -52,105 +55,127 @@ export function EvidenceDrawer({
   snapshot?: SourceSnapshot | null;
   onClose: () => void;
 }) {
+  useEffect(() => {
+    if (!item) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [item, onClose]);
+
   if (!item) return null;
 
   const verification = item.verification;
   const rawText = snapshot?.raw_text || '';
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs">
-      <div className="w-full max-w-xl bg-[#0e1117] border-l border-border h-full flex flex-col shadow-2xl">
-        <div className="p-5 border-b border-border flex items-start justify-between gap-4">
-          <div>
-            <p className="text-[11px] uppercase tracking-wider text-primary font-semibold mb-1">
-              Claim-Level Grounding Inspector
-            </p>
-            <h2 className="text-base font-bold text-foreground">
-              {item.title || snapshot?.title || 'Source Evidence'}
-            </h2>
-            {item.source_url && (
-              <a
-                href={item.source_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-xs text-primary hover:underline inline-flex items-center gap-1 mt-1"
-              >
-                <ExternalLink className="w-3 h-3" /> Open Original Document
-              </a>
-            )}
+    <div
+      className="fixed inset-0 z-50 flex justify-end bg-black/60"
+      onClick={onClose}
+      role="presentation"
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Claim-level grounding inspector"
+        onClick={(e) => e.stopPropagation()}
+        className="flex h-full w-full max-w-xl flex-col border-l border-border bg-popover shadow-2xl"
+      >
+        <header className="border-b border-border px-6 py-5">
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0 space-y-1.5">
+              <p className="kicker">Claim-level grounding inspector</p>
+              <h2 className="font-serif text-xl leading-snug text-foreground text-balance">
+                {item.title || snapshot?.title || 'Source evidence'}
+              </h2>
+              {item.source_url && (
+                <a
+                  href={item.source_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.12em] text-primary underline-offset-2 hover:underline"
+                >
+                  <ExternalLink className="w-3 h-3" /> Open original document
+                </a>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close evidence inspector"
+              className="btn btn-ghost btn-sm -mr-2 -mt-1"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 rounded-md hover:bg-secondary/60 text-muted-foreground hover:text-foreground"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+        </header>
 
-        <div className="flex-1 overflow-y-auto p-5 space-y-6">
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                Extracted Claims ({verification?.verified_count ?? 0}/{verification?.total_claims ?? 0} Verified)
+        <div className="flex-1 overflow-y-auto px-6 py-6 space-y-8">
+          <section className="space-y-1">
+            <div className="flex items-center justify-between gap-3 pb-2">
+              <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+                Extracted claims · {verification?.verified_count ?? 0}/
+                {verification?.total_claims ?? 0} verified
               </h3>
               {verification && (
-                <span className="text-xs text-muted-foreground">
-                  Grounding Score: {Math.round(verification.ground_score * 100)}%
+                <span className="font-mono text-[11px] tabular-nums text-primary">
+                  grounding {Math.round(verification.ground_score * 100)}%
                 </span>
               )}
             </div>
 
             {verification?.claims?.length ? (
-              verification.claims.map((c, idx) => (
-                <div
-                  key={idx}
-                  className={`p-3.5 rounded-lg border space-y-2 ${
-                    c.verified
-                      ? 'bg-green-500/5 border-green-500/25'
-                      : 'bg-yellow-500/5 border-yellow-500/25'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`text-[11px] font-semibold px-2 py-0.5 rounded ${
-                        c.verified
-                          ? 'bg-green-500/15 text-green-400'
-                          : 'bg-yellow-500/15 text-yellow-300'
-                      }`}
-                    >
-                      {c.verified ? `Verified (${c.match_type})` : `Unverified (${c.match_type})`}
-                    </span>
-                    {c.char_start != null && c.char_end != null && (
-                      <span className="text-[11px] font-mono text-muted-foreground">
-                        chars {c.char_start}–{c.char_end}
+              <div>
+                {verification.claims.map((c, idx) => (
+                  <div
+                    key={idx}
+                    className="space-y-2 border-b border-border py-4 last:border-b-0 last:pb-0"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span
+                        className={clsx(
+                          'font-mono text-[10px] font-semibold uppercase tracking-[0.12em]',
+                          c.verified ? 'text-success' : 'text-primary'
+                        )}
+                      >
+                        {c.verified ? 'Verified' : 'Unverified'} · {c.match_type}
                       </span>
+                      {c.char_start != null && c.char_end != null && (
+                        <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
+                          chars {c.char_start}–{c.char_end}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-sm leading-relaxed text-foreground">{c.claim}</p>
+                    {c.exact_quote && (
+                      <blockquote className="border-l border-primary/60 pl-3 font-serif text-[15px] italic leading-relaxed text-muted-foreground">
+                        &ldquo;{c.exact_quote}&rdquo;
+                      </blockquote>
                     )}
                   </div>
-                  <p className="text-sm text-foreground">{c.claim}</p>
-                  {c.exact_quote && (
-                    <blockquote className="text-xs text-muted-foreground border-l-2 border-primary/50 pl-3 italic">
-                      &ldquo;{c.exact_quote}&rdquo;
-                    </blockquote>
-                  )}
-                </div>
-              ))
+                ))}
+              </div>
             ) : (
-              <p className="text-xs text-muted-foreground">
+              <p className="pt-2 text-xs text-muted-foreground">
                 No structured claim citations recorded for this item.
               </p>
             )}
-          </div>
+          </section>
 
-          <div className="space-y-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              Captured Source Snapshot
+          <section className="space-y-2">
+            <h3 className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+              Captured source snapshot
             </h3>
             {rawText ? (
-              <div className="p-3.5 rounded-lg bg-black/50 border border-border text-xs font-mono text-foreground/85 whitespace-pre-wrap leading-relaxed max-h-80 overflow-y-auto">
+              <div className="max-h-80 overflow-y-auto rounded-[2px] border border-border bg-ink-well p-4 font-mono text-[11.5px] leading-relaxed text-foreground/80 whitespace-pre-wrap">
                 {(() => {
                   const firstMatch = verification?.claims?.find(
-                    (c) => c.verified && c.char_start != null && c.char_end != null && c.char_end! <= rawText.length
+                    (c) =>
+                      c.verified &&
+                      c.char_start != null &&
+                      c.char_end != null &&
+                      c.char_end! <= rawText.length
                   );
                   if (!firstMatch || firstMatch.char_start == null || firstMatch.char_end == null) {
                     return rawText;
@@ -161,7 +186,7 @@ export function EvidenceDrawer({
                   return (
                     <>
                       {before}
-                      <mark className="bg-green-500/30 text-green-200 px-0.5 rounded">{highlight}</mark>
+                      <mark className="bg-success/25 px-0.5 text-success">{highlight}</mark>
                       {after}
                     </>
                   );
@@ -172,7 +197,7 @@ export function EvidenceDrawer({
                 Source snapshot not stored for this run.
               </p>
             )}
-          </div>
+          </section>
         </div>
       </div>
     </div>

@@ -15,9 +15,10 @@ import { useRegion } from '@/lib/region-context';
 import { DigestItemCard } from '@/components/DigestItemCard';
 import { EvidenceDrawer } from '@/components/EvidenceDrawer';
 import { FormattedText } from '@/components/FormattedText';
+import { PageHeader } from '@/components/PageHeader';
 import { PipelineStepper } from '@/components/PipelineStepper';
 import { RejectedDocsPanel } from '@/components/RejectedDocsPanel';
-import { Search, StopCircle, Clock, CheckCircle2, Cpu } from 'lucide-react';
+import { Search, StopCircle, Clock, CheckCircle2 } from 'lucide-react';
 
 export default function ResearchStation() {
   const { region, refreshPendingCount } = useRegion();
@@ -102,174 +103,210 @@ export default function ResearchStation() {
     if (!res._error) setWatchSaved(true);
   };
 
+  const fieldLabel = 'font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground';
+
   return (
-    <div className="max-w-4xl mx-auto pb-20">
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold glow-text text-foreground mb-1.5">
-          Research Station ({region})
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Run an on-demand intelligence query across live MCP connectors with real-time citation verification.
-        </p>
-      </header>
+    <div className="max-w-4xl pb-20">
+      <PageHeader
+        kicker={`Research Station · ${region}`}
+        title="Ask the desk"
+        description="Run an on-demand intelligence query across live MCP connectors with real-time citation verification."
+      />
 
-      <div className="glass-panel p-6 rounded-2xl border border-primary/25 mb-8 space-y-4">
-        <form onSubmit={handleRun} className="flex flex-col md:flex-row gap-4 items-end">
-          <div className="flex-1 w-full space-y-1.5">
-            <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              Watch Topic
-            </label>
-            <input
-              type="text"
-              value={topic}
-              onChange={(e) => setTopic(e.target.value)}
-              placeholder="e.g. FTC artificial intelligence enforcement"
-              className="w-full bg-background border border-border rounded-lg px-3.5 py-2 text-sm text-foreground focus:outline-none focus:border-primary/60"
-              disabled={runActive}
-            />
-          </div>
-          <div className="w-full md:w-64 space-y-1.5">
-            <label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              Agent
-            </label>
-            <select
-              value={selectedSection}
-              onChange={(e) => setSelectedSection(e.target.value)}
-              className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm text-foreground focus:outline-none focus:border-primary/60"
-              disabled={runActive}
-            >
-              {sections.map((s) => (
-                <option key={s.slug} value={s.slug} className="bg-background">
-                  {s.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          {runActive ? (
-            <button
-              type="button"
-              onClick={handleCancel}
-              className="bg-destructive text-white px-5 py-2 rounded-lg text-sm font-semibold hover:bg-destructive/90 transition-colors flex items-center justify-center gap-2 h-10 w-full md:w-auto"
-            >
-              <StopCircle className="w-4 h-4" /> Cancel
-            </button>
-          ) : (
-            <button
-              type="submit"
-              disabled={!topic.trim() || !selectedSection}
-              className="bg-primary text-primary-foreground px-5 py-2 rounded-lg text-sm font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2 h-10 w-full md:w-auto"
-            >
-              <Search className="w-4 h-4" /> Run Research
-            </button>
-          )}
-        </form>
-
-        {suggestedTopics.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <span className="text-[11px] text-muted-foreground">Quick topics:</span>
-            {suggestedTopics.map((t) => (
-              <button
-                key={t}
-                type="button"
-                disabled={runActive}
-                onClick={() => setTopic(t)}
-                className="text-xs px-2.5 py-1 rounded-full bg-secondary/70 border border-border hover:border-primary/50 text-foreground/90 hover:text-primary transition-colors"
-              >
-                {t}
-              </button>
-            ))}
-          </div>
-        )}
-
-        <div className="flex flex-wrap gap-6 pt-1">
-          <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
-            <input
-              type="checkbox"
-              checked={requireReview}
-              onChange={(e) => setRequireReview(e.target.checked)}
-              disabled={runActive}
-            />
-            Pause for Human Review before publishing to Feed &amp; Email
-          </label>
-          <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
-            <input
-              type="checkbox"
-              checked={deduplicate}
-              onChange={(e) => setDeduplicate(e.target.checked)}
-              disabled={runActive}
-            />
-            Skip previously delivered documents (hash dedup)
-          </label>
+      <form onSubmit={handleRun} className="panel mb-8 overflow-hidden">
+        <div className="panel-head">
+          <span>New briefing request</span>
+          <span>{region} · on demand</span>
         </div>
-      </div>
+
+        <div className="space-y-5 p-5 sm:p-6">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_260px]">
+            <div className="space-y-1.5">
+              <label htmlFor="topic-input" className={fieldLabel}>
+                Watch topic
+              </label>
+              <input
+                id="topic-input"
+                type="text"
+                value={topic}
+                onChange={(e) => setTopic(e.target.value)}
+                placeholder="e.g. FTC artificial intelligence enforcement"
+                className="field"
+                disabled={runActive}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label htmlFor="agent-select" className={fieldLabel}>
+                Agent
+              </label>
+              <select
+                id="agent-select"
+                value={selectedSection}
+                onChange={(e) => setSelectedSection(e.target.value)}
+                className="field"
+                disabled={runActive}
+              >
+                {sections.map((s) => (
+                  <option key={s.slug} value={s.slug}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {suggestedTopics.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                Quick topics
+              </span>
+              {suggestedTopics.map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  disabled={runActive}
+                  onClick={() => setTopic(t)}
+                  className="tag transition-colors hover:border-primary hover:text-primary disabled:opacity-50"
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className="flex flex-col gap-4 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-2">
+              <label className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+                <input
+                  type="checkbox"
+                  checked={requireReview}
+                  onChange={(e) => setRequireReview(e.target.checked)}
+                  disabled={runActive}
+                />
+                Pause for human review before publishing to feed &amp; email
+              </label>
+              <label className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+                <input
+                  type="checkbox"
+                  checked={deduplicate}
+                  onChange={(e) => setDeduplicate(e.target.checked)}
+                  disabled={runActive}
+                />
+                Skip previously delivered documents (hash dedup)
+              </label>
+            </div>
+
+            {runActive ? (
+              <button type="button" onClick={handleCancel} className="btn btn-danger">
+                <StopCircle className="w-4 h-4" aria-hidden="true" /> Cancel run
+              </button>
+            ) : (
+              <button
+                type="submit"
+                disabled={!topic.trim() || !selectedSection}
+                className="btn btn-primary"
+              >
+                <Search className="w-4 h-4" aria-hidden="true" /> Run research
+              </button>
+            )}
+          </div>
+        </div>
+      </form>
 
       <PipelineStepper completedNodes={completedNodes} isRunning={runActive} logs={logs} />
 
       {result && (
         <div className="space-y-6">
           {result.telemetry && (
-            <div className="glass-panel px-4 py-3 rounded-xl border border-border/70 flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1.5 text-foreground font-medium">
-                <Cpu className="w-3.5 h-3.5 text-primary" /> Run Telemetry
+            <div className="panel flex flex-wrap items-center gap-x-5 gap-y-1.5 px-5 py-3 font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">
+              <span className="text-foreground">Run telemetry</span>
+              <span className="tabular-nums">
+                Tokens {result.telemetry.total_tokens.toLocaleString()}
               </span>
-              <span>Tokens: {result.telemetry.total_tokens.toLocaleString()}</span>
-              <span>Est. Cost: ${result.telemetry.estimated_usd_cost.toFixed(5)}</span>
-              <span>Calibrated Cutoff: {result.calibrated_threshold ?? 0.5}</span>
+              <span className="tabular-nums">
+                Est. cost ${result.telemetry.estimated_usd_cost.toFixed(5)}
+              </span>
+              <span className="tabular-nums">
+                Calibrated cutoff {result.calibrated_threshold ?? 0.5}
+              </span>
               {(result.dedup_skipped_count ?? 0) > 0 && (
-                <span className="text-primary">Dedup Skipped: {result.dedup_skipped_count}</span>
+                <span className="text-primary tabular-nums">
+                  Dedup skipped {result.dedup_skipped_count}
+                </span>
               )}
               {result.telemetry.fallback_count > 0 && (
-                <span className="text-amber-400">Failovers: {result.telemetry.fallback_count}</span>
+                <span className="text-primary tabular-nums">
+                  Failovers {result.telemetry.fallback_count}
+                </span>
               )}
             </div>
           )}
 
           {result.warnings && result.warnings.length > 0 && (
-            <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 space-y-1">
-              <p className="font-semibold">Pipeline Warnings</p>
+            <div
+              role="alert"
+              className="space-y-1 border border-primary/40 bg-primary/10 p-4 text-xs leading-relaxed text-primary"
+            >
+              <p className="font-mono uppercase tracking-[0.16em]">Pipeline warnings</p>
               {result.warnings.map((w, i) => (
-                <p key={i}>• {w}</p>
+                <p key={i}>— {w}</p>
               ))}
             </div>
           )}
 
           {result.status === 'awaiting_review' && (
-            <div className="p-4 rounded-xl bg-primary/10 border border-primary/30 flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <p className="font-semibold text-foreground">Draft paused for Human Review</p>
-                <p className="text-xs text-muted-foreground">
-                  Run ID: <code>{result.run_id}</code>
+            <div className="panel flex flex-wrap items-center justify-between gap-4 p-5">
+              <div className="space-y-1">
+                <p className="kicker">Human review required</p>
+                <p className="font-serif text-lg text-foreground">
+                  Draft paused before publication
+                </p>
+                <p className="font-mono text-[11px] text-muted-foreground">
+                  Run ID <span className="text-foreground">{result.run_id}</span>
                 </p>
               </div>
-              <Link
-                href="/queue"
-                className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90"
-              >
-                Open Review Queue →
+              <Link href="/queue" className="btn btn-primary">
+                Open review queue →
               </Link>
             </div>
           )}
 
           {result.synthesis && (
-            <div className="glass-panel p-5 rounded-xl border-l-4 border-l-primary">
-              <p className="text-[11px] font-bold text-primary uppercase tracking-wider mb-2">
-                Executive Summary
-              </p>
-              <FormattedText text={result.synthesis} />
+            <div>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <p className="kicker">Executive summary</p>
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                  {selectedSection}
+                </span>
+              </div>
+              <div className="mt-3 border-t-2 border-border-strong pt-4">
+                <FormattedText
+                  text={result.synthesis}
+                  className="max-w-[68ch] space-y-3 font-serif text-[17px] leading-[1.7] text-foreground/95"
+                />
+              </div>
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-2">
-            <h2 className="text-xl font-bold text-foreground">
-              Generated Digest ({result.digest_draft?.length || 0} items)
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-strong pb-3">
+            <h2 className="font-serif text-2xl tracking-tight text-foreground">
+              Generated digest{' '}
+              <span className="font-sans text-sm font-normal text-muted-foreground">
+                / {result.digest_draft?.length || 0} items
+              </span>
             </h2>
             <button
+              type="button"
               onClick={handleConvertToWatch}
               disabled={watchSaved}
-              className="text-xs flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-primary/40 text-primary hover:bg-primary/10 disabled:opacity-60"
+              className="btn btn-outline btn-sm"
             >
-              {watchSaved ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}
-              {watchSaved ? 'Saved as Daily Watch' : 'Convert to Daily Watch'}
+              {watchSaved ? (
+                <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+              ) : (
+                <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+              )}
+              {watchSaved ? 'Saved as daily watch' : 'Convert to daily watch'}
             </button>
           </div>
 

@@ -6,7 +6,8 @@ import {
   promoteFeedbackToGolden,
   EvalMetricsResponse,
 } from '@/lib/api';
-import { Gauge, Loader2, RefreshCw, Sparkles, Check, AlertTriangle } from 'lucide-react';
+import { PageHeader } from '@/components/PageHeader';
+import { Loader2, RefreshCw, Sparkles, Check, AlertTriangle } from 'lucide-react';
 
 export default function EvalAndDriftPage() {
   const [data, setData] = useState<EvalMetricsResponse | null>(null);
@@ -47,7 +48,7 @@ export default function EvalAndDriftPage() {
   if (loading && !data) {
     return (
       <div className="flex items-center justify-center h-full">
-        <Loader2 className="animate-spin w-8 h-8 text-primary" />
+        <Loader2 className="animate-spin w-8 h-8 text-primary" aria-hidden="true" />
       </div>
     );
   }
@@ -56,96 +57,103 @@ export default function EvalAndDriftPage() {
   const hitl = data?.hitl_edits;
 
   return (
-    <div className="max-w-5xl mx-auto pb-20 space-y-8">
-      <header className="flex items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold glow-text mb-2 flex items-center gap-2">
-            <Gauge className="w-7 h-7 text-primary" /> Eval &amp; Drift Console
-          </h1>
-          <p className="text-muted-foreground">
-            Golden benchmark F1, adaptive threshold feedback loops, and HITL editorial agreement.
-          </p>
-        </div>
-        <button
-          onClick={loadMetrics}
-          className="text-xs flex items-center gap-1.5 px-3 py-2 rounded-md border border-border hover:border-primary/40 text-muted-foreground hover:text-foreground"
-        >
-          <RefreshCw className="w-3.5 h-3.5" /> Refresh
-        </button>
-      </header>
+    <div className="max-w-5xl pb-20 space-y-8">
+      <PageHeader
+        kicker="Eval & drift · Calibration"
+        title="Eval & drift"
+        description="Golden benchmark F1, adaptive threshold feedback loops, and HITL editorial agreement."
+        actions={
+          <button type="button" onClick={loadMetrics} className="btn btn-outline btn-sm">
+            <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" /> Refresh
+          </button>
+        }
+      />
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="glass-panel p-5 rounded-xl border border-border/60">
-          <p className="text-xs uppercase tracking-wider text-muted-foreground">Live Precision</p>
-          <p className="text-2xl font-bold mt-1 text-foreground">
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius)] border border-border bg-border md:grid-cols-4">
+        <div className="bg-card p-5">
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+            Live precision
+          </p>
+          <p className="mt-2 font-serif text-4xl leading-none tracking-tight text-foreground tabular-nums">
             {fb?.precision != null ? `${(fb.precision * 100).toFixed(1)}%` : '—'}
           </p>
-          <p className="text-[11px] text-muted-foreground mt-1">
+          <p className="mt-2 text-xs text-muted-foreground">
             {fb?.useful ?? 0} useful / {fb?.not_relevant ?? 0} noisy
           </p>
         </div>
-        <div className="glass-panel p-5 rounded-xl border border-border/60">
-          <p className="text-xs uppercase tracking-wider text-muted-foreground">Recall Proxy</p>
-          <p className="text-2xl font-bold mt-1 text-foreground">
+        <div className="bg-card p-5">
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+            Recall proxy
+          </p>
+          <p className="mt-2 font-serif text-4xl leading-none tracking-tight text-foreground tabular-nums">
             {fb?.recall_proxy != null ? `${(fb.recall_proxy * 100).toFixed(1)}%` : '—'}
           </p>
-          <p className="text-[11px] text-muted-foreground mt-1">
+          <p className="mt-2 text-xs text-muted-foreground">
             {fb?.recovered_false_negative ?? 0} false negatives recovered
           </p>
         </div>
-        <div className="glass-panel p-5 rounded-xl border border-border/60">
-          <p className="text-xs uppercase tracking-wider text-muted-foreground">Live F1 Score</p>
-          <p className="text-2xl font-bold mt-1 text-primary">
+        <div className="bg-card p-5">
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+            Live F1 score
+          </p>
+          <p className="mt-2 font-serif text-4xl leading-none tracking-tight text-primary tabular-nums">
             {fb?.f1 != null ? `${(fb.f1 * 100).toFixed(1)}%` : '—'}
           </p>
-          <p className="text-[11px] text-muted-foreground mt-1">
-            {fb?.total ?? 0} analyst signals
-          </p>
+          <p className="mt-2 text-xs text-muted-foreground">{fb?.total ?? 0} analyst signals</p>
         </div>
-        <div className="glass-panel p-5 rounded-xl border border-border/60">
-          <p className="text-xs uppercase tracking-wider text-muted-foreground">HITL Agreement</p>
-          <p className="text-2xl font-bold mt-1 text-foreground">
+        <div className="bg-card p-5">
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+            HITL agreement
+          </p>
+          <p className="mt-2 font-serif text-4xl leading-none tracking-tight text-foreground tabular-nums">
             {hitl ? `${hitl.approve}A / ${hitl.edit}E / ${hitl.reject}R` : '—'}
           </p>
-          <p className="text-[11px] text-muted-foreground mt-1">Approve / Edit / Reject logs</p>
+          <p className="mt-2 text-xs text-muted-foreground">Approve / edit / reject logs</p>
         </div>
       </div>
 
-      <section className="glass-panel rounded-xl border border-border/60 overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-border/50 flex items-center justify-between">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-foreground">
-            Golden Benchmark Matrix ({data?.sections.length ?? 0} Agents)
-          </h2>
-          <span className="text-xs text-muted-foreground">
-            Run <code>python -m backend.evals.run_evals --section &lt;slug&gt;</code>
+      <section className="panel overflow-hidden">
+        <div className="panel-head">
+          <span>Golden benchmark matrix · {data?.sections.length ?? 0} agents</span>
+          <span className="hidden normal-case tracking-normal sm:inline">
+            <code>python -m backend.evals.run_evals --section &lt;slug&gt;</code>
           </span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-secondary/30 text-xs uppercase text-muted-foreground">
-              <tr>
-                <th className="text-left px-4 py-2.5">Agent</th>
-                <th className="text-left px-4 py-2.5">Region</th>
-                <th className="text-right px-4 py-2.5">Golden Docs</th>
-                <th className="text-right px-4 py-2.5">Precision</th>
-                <th className="text-right px-4 py-2.5">Recall</th>
-                <th className="text-right px-4 py-2.5">F1</th>
+            <thead>
+              <tr className="text-left">
+                {['Agent', 'Region', 'Golden docs', 'Precision', 'Recall', 'F1'].map((h, i) => (
+                  <th
+                    key={h}
+                    scope="col"
+                    className={`px-4 py-3 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground ${
+                      i > 1 ? 'text-right' : ''
+                    }`}
+                  >
+                    {h}
+                  </th>
+                ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/40">
+            <tbody>
               {data?.sections.map((s) => (
-                <tr key={s.slug} className="hover:bg-secondary/15">
-                  <td className="px-4 py-2.5 font-medium text-foreground">{s.name}</td>
-                  <td className="px-4 py-2.5 text-xs text-muted-foreground">{s.region}</td>
-                  <td className="px-4 py-2.5 text-right font-mono text-xs">{s.golden_docs_count}</td>
-                  <td className="px-4 py-2.5 text-right font-mono text-xs">
+                <tr key={s.slug} className="border-t border-border hover:bg-secondary/40">
+                  <td className="px-4 py-3 font-medium text-foreground">{s.name}</td>
+                  <td className="px-4 py-3 font-mono text-[11px] text-muted-foreground">
+                    {s.region}
+                  </td>
+                  <td className="px-4 py-3 text-right font-mono text-xs tabular-nums">
+                    {s.golden_docs_count}
+                  </td>
+                  <td className="px-4 py-3 text-right font-mono text-xs tabular-nums">
                     {s.precision != null ? s.precision.toFixed(3) : '—'}
                   </td>
-                  <td className="px-4 py-2.5 text-right font-mono text-xs">
+                  <td className="px-4 py-3 text-right font-mono text-xs tabular-nums">
                     {s.recall != null ? s.recall.toFixed(3) : '—'}
                   </td>
-                  <td className="px-4 py-2.5 text-right font-mono text-xs font-semibold text-primary">
-                    {s.f1 != null ? s.f1.toFixed(3) : 'Not Run'}
+                  <td className="px-4 py-3 text-right font-mono text-xs font-semibold tabular-nums text-primary">
+                    {s.f1 != null ? s.f1.toFixed(3) : 'Not run'}
                   </td>
                 </tr>
               ))}
@@ -154,39 +162,45 @@ export default function EvalAndDriftPage() {
         </div>
       </section>
 
-      <section className="glass-panel rounded-xl border border-border/60 overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-border/50">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-foreground">
-            Recent Analyst Feedback &amp; False-Negative Recoveries
-          </h2>
+      <section className="panel overflow-hidden">
+        <div className="panel-head">
+          <span>Recent analyst feedback &amp; false-negative recoveries</span>
         </div>
         {!data?.recent_feedback.length ? (
-          <div className="p-8 text-center text-xs text-muted-foreground">
-            <AlertTriangle className="w-6 h-6 mx-auto mb-2 opacity-30" />
-            No feedback recorded yet. Rate items in My Feed or recover dropped documents to calibrate thresholds.
+          <div className="px-6 py-10 text-center text-xs text-muted-foreground">
+            <AlertTriangle className="mx-auto mb-2 h-5 w-5 opacity-50" aria-hidden="true" />
+            No feedback recorded yet. Rate items in My Feed or recover dropped documents to
+            calibrate thresholds.
           </div>
         ) : (
-          <div className="divide-y divide-border/40">
+          <div className="divide-y divide-border">
             {data.recent_feedback.map((item) => (
-              <div key={item.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="space-y-1">
+              <div
+                key={item.id}
+                className="flex flex-col justify-between gap-3 px-5 py-4 sm:flex-row sm:items-center"
+              >
+                <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className={`text-[10px] font-semibold uppercase px-2 py-0.5 rounded ${
+                      className={`tag ${
                         item.rating === 'useful'
-                          ? 'bg-green-500/15 text-green-400'
+                          ? 'tag-success'
                           : item.rating === 'recovered_false_negative'
-                          ? 'bg-primary/15 text-primary'
-                          : 'bg-red-500/15 text-red-400'
+                          ? 'tag-primary'
+                          : 'tag-danger'
                       }`}
                     >
                       {item.rating.replace(/_/g, ' ')}
                     </span>
-                    <span className="text-xs font-medium text-foreground">{item.title || item.doc_id}</span>
+                    <span className="text-[13px] font-medium text-foreground">
+                      {item.title || item.doc_id}
+                    </span>
                   </div>
-                  <p className="text-[11px] text-muted-foreground">
-                    {item.section_slug} • {item.watch_topic}
-                    {item.similarity_score != null ? ` • sim ${item.similarity_score.toFixed(3)}` : ''}
+                  <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
+                    {item.section_slug} · {item.watch_topic}
+                    {item.similarity_score != null
+                      ? ` · sim ${item.similarity_score.toFixed(3)}`
+                      : ''}
                   </p>
                 </div>
 
@@ -194,19 +208,20 @@ export default function EvalAndDriftPage() {
                   type="button"
                   disabled={item.promoted_to_golden || promotingId === item.id}
                   onClick={() => handlePromote(item.id)}
-                  className={`text-xs inline-flex items-center gap-1.5 px-3 py-1.5 rounded border transition-colors shrink-0 ${
+                  className={`btn btn-sm shrink-0 border ${
                     item.promoted_to_golden
-                      ? 'border-green-500/40 bg-green-500/10 text-green-400'
+                      ? 'border-success/50 bg-success/10 text-success'
                       : 'border-primary/40 text-primary hover:bg-primary/10'
                   }`}
                 >
                   {item.promoted_to_golden ? (
                     <>
-                      <Check className="w-3.5 h-3.5" /> In Golden Set
+                      <Check className="w-3.5 h-3.5" aria-hidden="true" /> In golden set
                     </>
                   ) : (
                     <>
-                      <Sparkles className="w-3.5 h-3.5" /> Promote to Golden Set
+                      <Sparkles className="w-3.5 h-3.5" aria-hidden="true" /> Promote to golden
+                      set
                     </>
                   )}
                 </button>

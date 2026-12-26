@@ -7,7 +7,8 @@ import {
   TelemetrySummaryResponse,
   SourceHealthResponse,
 } from '@/lib/api';
-import { BarChart3, Loader2, RefreshCw, ShieldAlert, CheckCircle2, Tag } from 'lucide-react';
+import { PageHeader } from '@/components/PageHeader';
+import { Loader2, RefreshCw, ShieldAlert, CheckCircle2 } from 'lucide-react';
 
 export default function TelemetryAnalyticsPage() {
   const [telemetry, setTelemetry] = useState<TelemetrySummaryResponse | null>(null);
@@ -38,7 +39,7 @@ export default function TelemetryAnalyticsPage() {
   if (loading && !telemetry) {
     return (
       <div className="flex items-center justify-center h-full">
-        <Loader2 className="animate-spin w-8 h-8 text-primary" />
+        <Loader2 className="animate-spin w-8 h-8 text-primary" aria-hidden="true" />
       </div>
     );
   }
@@ -46,78 +47,90 @@ export default function TelemetryAnalyticsPage() {
   const totals = telemetry?.totals;
 
   return (
-    <div className="max-w-5xl mx-auto pb-20 space-y-8">
-      <header className="flex items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold glow-text mb-2 flex items-center gap-2">
-            <BarChart3 className="w-7 h-7 text-primary" /> Telemetry &amp; Unit Economics
-          </h1>
-          <p className="text-muted-foreground">
-            Per-run token cost, provider failover tracking, MCP circuit breakers, and cross-border entity radar.
-          </p>
-        </div>
-        <button
-          onClick={loadAll}
-          className="text-xs flex items-center gap-1.5 px-3 py-2 rounded-md border border-border hover:border-primary/40 text-muted-foreground hover:text-foreground"
-        >
-          <RefreshCw className="w-3.5 h-3.5" /> Refresh
-        </button>
-      </header>
+    <div className="max-w-5xl pb-20 space-y-8">
+      <PageHeader
+        kicker="Telemetry · Unit economics"
+        title="Telemetry"
+        description="Per-run token cost, provider failover tracking, MCP circuit breakers, and cross-border entity radar."
+        actions={
+          <button type="button" onClick={loadAll} className="btn btn-outline btn-sm">
+            <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" /> Refresh
+          </button>
+        }
+      />
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="glass-panel p-5 rounded-xl border border-border/60">
-          <p className="text-xs uppercase tracking-wider text-muted-foreground">Tracked Runs</p>
-          <p className="text-2xl font-bold mt-1 text-foreground">{totals?.tracked_runs ?? 0}</p>
-          <p className="text-[11px] text-muted-foreground mt-1">
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius)] border border-border bg-border md:grid-cols-4">
+        <div className="bg-card p-5">
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+            Tracked runs
+          </p>
+          <p className="mt-2 font-serif text-4xl leading-none tracking-tight text-foreground tabular-nums">
+            {totals?.tracked_runs ?? 0}
+          </p>
+          <p className="mt-2 text-xs text-muted-foreground">
             {totals?.total_digests ?? 0} delivered digests
           </p>
         </div>
-        <div className="glass-panel p-5 rounded-xl border border-border/60">
-          <p className="text-xs uppercase tracking-wider text-muted-foreground">Total Tokens</p>
-          <p className="text-2xl font-bold mt-1 text-foreground">
+        <div className="bg-card p-5">
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+            Total tokens
+          </p>
+          <p className="mt-2 font-serif text-4xl leading-none tracking-tight text-foreground tabular-nums">
             {(totals?.total_tokens ?? 0).toLocaleString()}
           </p>
-          <p className="text-[11px] text-muted-foreground mt-1">{totals?.llm_calls ?? 0} LLM calls</p>
+          <p className="mt-2 text-xs text-muted-foreground">{totals?.llm_calls ?? 0} LLM calls</p>
         </div>
-        <div className="glass-panel p-5 rounded-xl border border-border/60">
-          <p className="text-xs uppercase tracking-wider text-muted-foreground">Total Est. Cost</p>
-          <p className="text-2xl font-bold mt-1 text-primary">
+        <div className="bg-card p-5">
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+            Total est. cost
+          </p>
+          <p className="mt-2 font-serif text-4xl leading-none tracking-tight text-primary tabular-nums">
             ${(totals?.total_usd_cost ?? 0).toFixed(4)}
           </p>
-          <p className="text-[11px] text-muted-foreground mt-1">
+          <p className="mt-2 text-xs text-muted-foreground">
             Avg ${(totals?.avg_cost_per_run ?? 0).toFixed(5)} / run
           </p>
         </div>
-        <div className="glass-panel p-5 rounded-xl border border-border/60">
-          <p className="text-xs uppercase tracking-wider text-muted-foreground">Failover Rate</p>
-          <p className="text-2xl font-bold mt-1 text-foreground">
+        <div className="bg-card p-5">
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+            Failover rate
+          </p>
+          <p className="mt-2 font-serif text-4xl leading-none tracking-tight text-foreground tabular-nums">
             {((totals?.fallback_rate ?? 0) * 100).toFixed(1)}%
           </p>
-          <p className="text-[11px] text-muted-foreground mt-1">
+          <p className="mt-2 text-xs text-muted-foreground">
             {totals?.fallback_count ?? 0} provider failovers
           </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <section className="glass-panel rounded-xl border border-border/60 overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-border/50">
-            <h2 className="text-sm font-semibold uppercase tracking-wider">LLM Provider Breakdown</h2>
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <section className="panel overflow-hidden">
+          <div className="panel-head">
+            <span>LLM provider breakdown</span>
           </div>
-          <div className="p-4 space-y-3">
+          <div className="divide-y divide-border">
             {Object.keys(telemetry?.provider_breakdown || {}).length === 0 ? (
-              <p className="text-xs text-muted-foreground">No LLM telemetry recorded yet.</p>
+              <p className="p-5 text-xs text-muted-foreground">
+                No LLM telemetry recorded yet.
+              </p>
             ) : (
               Object.entries(telemetry?.provider_breakdown || {}).map(([provider, st]) => (
-                <div key={provider} className="p-3 rounded-lg bg-secondary/15 border border-border/40 flex justify-between items-center text-xs">
-                  <div>
-                    <p className="font-semibold uppercase text-foreground">{provider}</p>
-                    <p className="text-muted-foreground">
-                      {st.calls} calls • {st.errors} errors • avg {st.avg_latency_ms}ms (P95 {st.p95_latency_ms}ms)
+                <div
+                  key={provider}
+                  className="flex items-center justify-between gap-4 px-5 py-4 text-xs"
+                >
+                  <div className="min-w-0 space-y-1">
+                    <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground">
+                      {provider}
+                    </p>
+                    <p className="leading-relaxed text-muted-foreground">
+                      {st.calls} calls · {st.errors} errors · avg {st.avg_latency_ms}ms (P95{' '}
+                      {st.p95_latency_ms}ms)
                     </p>
                   </div>
-                  <div className="text-right font-mono">
-                    <p className="text-primary font-semibold">${st.usd_cost.toFixed(5)}</p>
+                  <div className="shrink-0 text-right font-mono tabular-nums">
+                    <p className="font-semibold text-primary">${st.usd_cost.toFixed(5)}</p>
                     <p className="text-muted-foreground">{st.tokens.toLocaleString()} tok</p>
                   </div>
                 </div>
@@ -126,20 +139,26 @@ export default function TelemetryAnalyticsPage() {
           </div>
         </section>
 
-        <section className="glass-panel rounded-xl border border-border/60 overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-border/50">
-            <h2 className="text-sm font-semibold uppercase tracking-wider">LangGraph Node Latencies</h2>
+        <section className="panel overflow-hidden">
+          <div className="panel-head">
+            <span>LangGraph node latencies</span>
           </div>
-          <div className="p-4 space-y-2.5">
+          <div className="divide-y divide-border">
             {Object.keys(telemetry?.node_latencies || {}).length === 0 ? (
-              <p className="text-xs text-muted-foreground">No node timing events recorded yet.</p>
+              <p className="p-5 text-xs text-muted-foreground">
+                No node timing events recorded yet.
+              </p>
             ) : (
               Object.entries(telemetry?.node_latencies || {}).map(([node, st]) => (
-                <div key={node} className="flex items-center justify-between text-xs p-2.5 rounded bg-secondary/15">
+                <div
+                  key={node}
+                  className="flex items-center justify-between gap-3 px-5 py-3 text-xs"
+                >
                   <span className="font-mono text-foreground">{node}</span>
-                  <span className="text-muted-foreground">
-                    avg <strong className="text-foreground">{st.avg_ms}ms</strong> • P95{' '}
-                    <strong className="text-primary">{st.p95_ms}ms</strong> ({st.count} runs)
+                  <span className="text-right text-muted-foreground tabular-nums">
+                    avg <strong className="font-medium text-foreground">{st.avg_ms}ms</strong> · P95{' '}
+                    <strong className="font-medium text-primary">{st.p95_ms}ms</strong> ({st.count}{' '}
+                    runs)
                   </span>
                 </div>
               ))
@@ -148,44 +167,48 @@ export default function TelemetryAnalyticsPage() {
         </section>
       </div>
 
-      <section className="glass-panel rounded-xl border border-border/60 overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-border/50 flex items-center justify-between">
-          <h2 className="text-sm font-semibold uppercase tracking-wider">
-            MCP Connector Circuit Breakers ({sourcesHealth?.total_sources ?? 0} Active Tracked)
-          </h2>
+      <section className="panel overflow-hidden">
+        <div className="panel-head">
+          <span>MCP connector circuit breakers · {sourcesHealth?.total_sources ?? 0} tracked</span>
           {sourcesHealth && sourcesHealth.open_breakers.length > 0 && (
-            <span className="text-xs text-red-400 flex items-center gap-1">
-              <ShieldAlert className="w-3.5 h-3.5" /> {sourcesHealth.open_breakers.length} Open Breaker(s)
+            <span className="flex items-center gap-1 text-destructive">
+              <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />{' '}
+              {sourcesHealth.open_breakers.length} open
             </span>
           )}
         </div>
-        <div className="p-4">
+        <div className="p-5">
           {!sourcesHealth || Object.keys(sourcesHealth.sources).length === 0 ? (
             <p className="text-xs text-muted-foreground">
               Breakers initialize lazily on first connector call in this server process.
             </p>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 gap-px overflow-hidden rounded-[var(--radius)] border border-border bg-border sm:grid-cols-2 md:grid-cols-3">
               {Object.values(sourcesHealth.sources).map((src) => (
-                <div key={src.source} className="p-3 rounded-lg bg-secondary/15 border border-border/40 space-y-1 text-xs">
-                  <div className="flex items-center justify-between">
+                <div key={src.source} className="space-y-1.5 bg-card p-4 text-xs">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="font-mono font-semibold text-foreground">{src.source}</span>
                     <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded uppercase text-[10px] font-semibold ${
+                      className={`tag ${
                         src.state === 'closed'
-                          ? 'bg-green-500/15 text-green-400'
+                          ? 'tag-success'
                           : src.state === 'half_open'
-                          ? 'bg-yellow-500/15 text-yellow-300'
-                          : 'bg-red-500/15 text-red-400'
+                          ? 'tag-primary'
+                          : 'tag-danger'
                       }`}
                     >
-                      <CheckCircle2 className="w-2.5 h-2.5" /> {src.state}
+                      <CheckCircle2 className="w-2.5 h-2.5" aria-hidden="true" /> {src.state}
                     </span>
                   </div>
-                  <p className="text-muted-foreground">
-                    Calls: {src.total_calls} • Cache Hits: {src.cache_hits} • Failures: {src.failure_count}
+                  <p className="leading-relaxed text-muted-foreground tabular-nums">
+                    Calls {src.total_calls} · Cache hits {src.cache_hits} · Failures{' '}
+                    {src.failure_count}
                   </p>
-                  {src.last_error && <p className="text-[11px] text-red-400 truncate">{src.last_error}</p>}
+                  {src.last_error && (
+                    <p className="truncate font-mono text-[10px] text-destructive">
+                      {src.last_error}
+                    </p>
+                  )}
                 </div>
               ))}
             </div>
@@ -193,24 +216,24 @@ export default function TelemetryAnalyticsPage() {
         </div>
       </section>
 
-      <section className="glass-panel rounded-xl border border-border/60 overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-border/50">
-          <h2 className="text-sm font-semibold uppercase tracking-wider flex items-center gap-2">
-            <Tag className="w-4 h-4 text-primary" /> Tracked Entities Across Digests
-          </h2>
+      <section className="panel overflow-hidden">
+        <div className="panel-head">
+          <span>Tracked entities across digests</span>
         </div>
-        <div className="p-4 flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1.5 p-5">
           {!telemetry?.top_entities.length ? (
             <p className="text-xs text-muted-foreground">No entities extracted yet.</p>
           ) : (
             telemetry.top_entities.map((ent) => (
               <span
                 key={ent.entity_key}
-                className="text-xs px-3 py-1.5 rounded-full bg-primary/10 border border-primary/25 text-foreground flex items-center gap-2"
+                className="inline-flex items-center gap-2 border border-border px-2.5 py-1 text-xs text-foreground"
               >
                 <span className="font-medium">{ent.entity_name}</span>
-                <span className="text-[10px] uppercase text-muted-foreground">{ent.entity_type}</span>
-                <span className="text-[10px] font-mono bg-background/60 px-1.5 rounded text-primary">
+                <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
+                  {ent.entity_type}
+                </span>
+                <span className="font-mono text-[10px] tabular-nums text-primary">
                   {ent.mention_count}
                 </span>
               </span>

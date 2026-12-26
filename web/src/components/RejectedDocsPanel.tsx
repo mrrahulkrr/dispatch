@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import clsx from 'clsx';
 import { ChevronDown, ChevronUp, ExternalLink, Filter, RotateCcw, Check } from 'lucide-react';
 import { recoverRejectedDoc, type RejectedDoc } from '@/lib/api';
 
@@ -42,50 +43,55 @@ export function RejectedDocsPanel({
   };
 
   return (
-    <div className="glass-panel rounded-xl border border-border/60 overflow-hidden">
+    <section className="panel overflow-hidden">
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="w-full px-4 py-3 flex items-center justify-between text-xs text-muted-foreground hover:text-foreground hover:bg-secondary/20 transition-colors"
+        aria-expanded={open}
+        className="panel-head w-full text-left transition-colors hover:text-foreground"
       >
-        <span className="flex items-center gap-2 font-medium">
-          <Filter className="w-3.5 h-3.5 text-primary" />
-          Filtered Out ({docs.length} {docs.length === 1 ? 'doc' : 'docs'} rejected by pipeline)
+        <span className="flex items-center gap-2">
+          <Filter className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
+          Filtered out ({docs.length} {docs.length === 1 ? 'doc' : 'docs'} rejected by pipeline)
         </span>
-        {open ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+        {open ? (
+          <ChevronUp className="w-4 h-4" aria-hidden="true" />
+        ) : (
+          <ChevronDown className="w-4 h-4" aria-hidden="true" />
+        )}
       </button>
 
       {open && (
-        <div className="p-4 pt-2 space-y-2.5 border-t border-border/50">
+        <div className="divide-y divide-border">
           {docs.map((doc, idx) => {
             const recovered = Boolean(recoveredIds[doc.id]);
             return (
               <div
                 key={`${doc.id}-${idx}`}
-                className="p-3 rounded-lg bg-secondary/15 border border-border/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                className="flex flex-col justify-between gap-3 px-4 py-3.5 sm:flex-row sm:items-center"
               >
-                <div className="space-y-1 min-w-0">
+                <div className="min-w-0 space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-secondary text-muted-foreground">
-                      {doc.drop_stage}
-                    </span>
+                    <span className="tag">{doc.drop_stage}</span>
                     {doc.similarity_score != null && (
-                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-primary/10 text-primary">
-                        sim: {doc.similarity_score.toFixed(3)}
+                      <span className="tag tag-primary tabular-nums">
+                        sim {doc.similarity_score.toFixed(3)}
                       </span>
                     )}
-                    <span className="text-xs font-medium text-foreground truncate">{doc.title}</span>
+                    <span className="truncate text-[13px] font-medium text-foreground">
+                      {doc.title}
+                    </span>
                   </div>
-                  <p className="text-[11px] text-muted-foreground">{doc.reason}</p>
+                  <p className="text-xs leading-relaxed text-muted-foreground">{doc.reason}</p>
                 </div>
 
-                <div className="flex items-center gap-3 shrink-0">
+                <div className="flex shrink-0 items-center gap-3">
                   {doc.url && (
                     <a
                       href={doc.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[11px] text-muted-foreground hover:text-primary inline-flex items-center gap-1"
+                      className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground hover:text-primary"
                     >
                       <ExternalLink className="w-3 h-3" /> Link
                     </a>
@@ -94,11 +100,12 @@ export function RejectedDocsPanel({
                     type="button"
                     disabled={recovered || submittingId === doc.id}
                     onClick={() => handleRecover(doc)}
-                    className={`text-[11px] inline-flex items-center gap-1 px-2.5 py-1 rounded border transition-colors ${
+                    className={clsx(
+                      'btn btn-sm border',
                       recovered
-                        ? 'border-green-500/40 bg-green-500/10 text-green-400'
-                        : 'border-primary/30 text-primary hover:bg-primary/10'
-                    }`}
+                        ? 'border-success/50 bg-success/10 text-success'
+                        : 'border-primary/40 text-primary hover:bg-primary/10'
+                    )}
                   >
                     {recovered ? (
                       <>
@@ -106,7 +113,7 @@ export function RejectedDocsPanel({
                       </>
                     ) : (
                       <>
-                        <RotateCcw className="w-3 h-3" /> Recover False Negative
+                        <RotateCcw className="w-3 h-3" /> Recover false negative
                       </>
                     )}
                   </button>
@@ -116,6 +123,6 @@ export function RejectedDocsPanel({
           })}
         </div>
       )}
-    </div>
+    </section>
   );
 }

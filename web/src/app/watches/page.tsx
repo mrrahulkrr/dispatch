@@ -12,8 +12,11 @@ import {
   Section,
 } from '@/lib/api';
 import { useRegion } from '@/lib/region-context';
-import { Play, Pause, Trash2, Plus, Clock, Activity, Loader2, Zap } from 'lucide-react';
+import { PageHeader } from '@/components/PageHeader';
+import { Play, Pause, Trash2, Plus, Clock, Loader2, Zap } from 'lucide-react';
 import clsx from 'clsx';
+
+const fieldLabel = 'font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground';
 
 export default function MyWatches() {
   const { region } = useRegion();
@@ -106,39 +109,48 @@ export default function MyWatches() {
   if (loading && watches.length === 0) {
     return (
       <div className="flex items-center justify-center h-full">
-        <Loader2 className="animate-spin w-8 h-8 text-primary" />
+        <Loader2 className="animate-spin w-8 h-8 text-primary" aria-hidden="true" />
       </div>
     );
   }
 
   return (
-    <div className="max-w-5xl mx-auto pb-20">
-      <div className="flex justify-between items-end mb-10">
-        <header>
-          <h1 className="text-3xl font-bold glow-text mb-2">⏱️ My Watches ({region})</h1>
-          <p className="text-muted-foreground">Automated recurring agents monitoring your topics.</p>
-        </header>
-        <button
-          onClick={() => setShowForm(!showForm)}
-          className="bg-primary text-primary-foreground px-4 py-2 rounded-md font-medium hover:bg-primary/90 transition-colors flex items-center gap-2 shadow-[0_0_15px_var(--color-primary)] opacity-90 hover:opacity-100"
-        >
-          <Plus className="w-4 h-4" /> New Watch
-        </button>
-      </div>
+    <div className="max-w-5xl pb-20">
+      <PageHeader
+        kicker={`My Watches · ${region}`}
+        title="Standing orders"
+        description="Recurring agents monitoring your topics and delivering verified briefs on schedule."
+        actions={
+          <button
+            type="button"
+            onClick={() => setShowForm(!showForm)}
+            aria-expanded={showForm}
+            className="btn btn-primary"
+          >
+            <Plus className="w-4 h-4" aria-hidden="true" /> New watch
+          </button>
+        }
+      />
 
       {showForm && (
-        <div className="glass-panel p-6 rounded-xl border border-primary/30 mb-8">
-          <h2 className="text-xl font-semibold mb-4 text-foreground">Configure New Watch ({region})</h2>
-          <form onSubmit={handleCreate} className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-muted-foreground">Topic / Keyword</label>
+        <form onSubmit={handleCreate} className="panel mb-8 overflow-hidden">
+          <div className="panel-head">
+            <span>Configure new watch</span>
+            <span>{region}</span>
+          </div>
+          <div className="space-y-5 p-5 sm:p-6">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="space-y-1.5">
+                <label htmlFor="watch-topic" className={fieldLabel}>
+                  Topic / keyword
+                </label>
                 <input
+                  id="watch-topic"
                   type="text"
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
                   placeholder="e.g. AI regulation, AAPL"
-                  className="w-full bg-background/50 border border-border rounded-md px-3 py-2 text-foreground focus:outline-none focus:border-primary/50"
+                  className="field"
                 />
                 {suggestedTopics.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 pt-1">
@@ -147,7 +159,7 @@ export default function MyWatches() {
                         key={t}
                         type="button"
                         onClick={() => setTopic(t)}
-                        className="text-[11px] px-2 py-0.5 rounded-full bg-secondary/70 border border-border hover:border-primary/50 text-muted-foreground hover:text-primary"
+                        className="tag transition-colors hover:border-primary hover:text-primary"
                       >
                         {t}
                       </button>
@@ -155,15 +167,18 @@ export default function MyWatches() {
                   </div>
                 )}
               </div>
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-muted-foreground">Agent (Data Source)</label>
+              <div className="space-y-1.5">
+                <label htmlFor="watch-agent" className={fieldLabel}>
+                  Agent (data source)
+                </label>
                 <select
+                  id="watch-agent"
                   value={selectedSection}
                   onChange={(e) => setSelectedSection(e.target.value)}
-                  className="w-full bg-background/50 border border-border rounded-md px-3 py-2 text-foreground focus:outline-none focus:border-primary/50"
+                  className="field"
                 >
                   {sections.map((s) => (
-                    <option key={s.slug} value={s.slug} className="bg-background text-foreground">
+                    <option key={s.slug} value={s.slug}>
                       {s.name}
                     </option>
                   ))}
@@ -171,17 +186,17 @@ export default function MyWatches() {
               </div>
             </div>
 
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-muted-foreground">Frequency</label>
-              <div className="flex gap-4">
+            <fieldset className="space-y-1.5">
+              <legend className={fieldLabel + ' mb-1.5'}>Frequency</legend>
+              <div className="grid grid-cols-3 gap-2">
                 {['Twice Daily', 'Daily', 'Weekly'].map((f) => (
                   <label
                     key={f}
                     className={clsx(
-                      'flex-1 border rounded-lg p-3 cursor-pointer transition-all text-center text-sm',
+                      'cursor-pointer rounded-[var(--radius)] border p-3 text-center text-[13px] transition-colors',
                       interval === f
                         ? 'border-primary bg-primary/10 text-primary'
-                        : 'border-border hover:border-primary/50 text-muted-foreground hover:text-foreground'
+                        : 'border-border text-muted-foreground hover:border-border-strong hover:text-foreground'
                     )}
                   >
                     <input
@@ -190,151 +205,193 @@ export default function MyWatches() {
                       value={f}
                       checked={interval === f}
                       onChange={(e) => setInterval(e.target.value)}
-                      className="hidden"
+                      className="sr-only"
                     />
                     {f}
                   </label>
                 ))}
               </div>
-            </div>
+            </fieldset>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-muted-foreground">Slack Webhook URL (Optional)</label>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="space-y-1.5">
+                <label htmlFor="watch-slack" className={fieldLabel}>
+                  Slack webhook URL (optional)
+                </label>
                 <input
+                  id="watch-slack"
                   type="url"
                   value={slackWebhook}
                   onChange={(e) => setSlackWebhook(e.target.value)}
                   placeholder="https://hooks.slack.com/services/..."
-                  className="w-full bg-background/50 border border-border rounded-md px-3 py-2 text-sm text-foreground focus:outline-none focus:border-primary/50"
+                  className="field text-[13px]"
                 />
               </div>
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-muted-foreground">Signed JSON Webhook URL (Optional)</label>
+              <div className="space-y-1.5">
+                <label htmlFor="watch-webhook" className={fieldLabel}>
+                  Signed JSON webhook URL (optional)
+                </label>
                 <input
+                  id="watch-webhook"
                   type="url"
                   value={webhookUrl}
                   onChange={(e) => setWebhookUrl(e.target.value)}
                   placeholder="https://your-service.example.com/dispatch-hook"
-                  className="w-full bg-background/50 border border-border rounded-md px-3 py-2 text-sm text-foreground focus:outline-none focus:border-primary/50"
+                  className="field text-[13px]"
                 />
               </div>
             </div>
 
-            {formError && <p className="text-red-400 text-sm mt-2">{formError}</p>}
+            {formError && (
+              <p role="alert" className="text-sm text-destructive">
+                {formError}
+              </p>
+            )}
 
-            <div className="pt-4 flex justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setShowForm(false)}
-                className="px-4 py-2 text-muted-foreground hover:text-foreground transition-colors"
-              >
+            <div className="flex justify-end gap-2 border-t border-border pt-5">
+              <button type="button" onClick={() => setShowForm(false)} className="btn btn-ghost">
                 Cancel
               </button>
-              <button
-                type="submit"
-                disabled={formSubmitting}
-                className="bg-primary text-primary-foreground px-6 py-2 rounded-md font-medium hover:bg-primary/90 transition-all disabled:opacity-50 flex items-center gap-2"
-              >
-                {formSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
-                Start Tracking
+              <button type="submit" disabled={formSubmitting} className="btn btn-primary">
+                {formSubmitting ? (
+                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Play className="w-4 h-4" aria-hidden="true" />
+                )}
+                Start tracking
               </button>
             </div>
-          </form>
-        </div>
+          </div>
+        </form>
       )}
 
       {watches.length === 0 ? (
-        <div className="text-center py-20 text-muted-foreground glass-panel rounded-xl border border-dashed border-border/50">
-          <Clock className="w-12 h-12 mx-auto mb-4 opacity-20" />
-          <p>You don&apos;t have any active watches in {region}.</p>
-          <button onClick={() => setShowForm(true)} className="mt-4 text-primary hover:underline text-sm">
-            Create your first watch
+        <div className="panel flex flex-col items-center px-6 py-16 text-center">
+          <Clock className="mb-4 h-8 w-8 text-muted-foreground/50" aria-hidden="true" />
+          <p className="font-serif text-xl text-foreground">No watches in {region} yet</p>
+          <p className="mt-1 max-w-sm text-sm leading-relaxed text-muted-foreground">
+            Create a watch to have Dispatch brief you automatically on the schedule you set.
+          </p>
+          <button
+            type="button"
+            onClick={() => setShowForm(true)}
+            className="btn btn-outline btn-sm mt-4"
+          >
+            <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Create your first watch
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           {watches.map((w) => (
-            <div key={w.id} className="glass-panel p-6 rounded-xl relative overflow-hidden">
-              <div className="absolute top-0 right-0 p-4">
+            <article key={w.id} className="panel flex flex-col overflow-hidden">
+              <div className="panel-head">
+                <span>{w.schedule_interval}</span>
                 {w.is_active ? (
-                  <span className="flex items-center gap-1.5 text-xs font-medium text-green-400 bg-green-400/10 px-2 py-1 rounded">
-                    <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse"></span> Active
+                  <span className="flex items-center gap-1.5 text-success">
+                    <span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true" />
+                    Active
                   </span>
                 ) : (
-                  <span className="flex items-center gap-1.5 text-xs font-medium text-yellow-400 bg-yellow-400/10 px-2 py-1 rounded">
-                    <Pause className="w-2.5 h-2.5" /> Paused
+                  <span className="flex items-center gap-1.5 text-primary">
+                    <Pause className="h-2.5 w-2.5" aria-hidden="true" /> Paused
                   </span>
                 )}
               </div>
 
-              <h3 className="text-xl font-bold text-foreground mb-1 pr-24">{w.watch_topic}</h3>
-              <div className="flex items-center gap-3 text-xs text-muted-foreground mb-4">
-                <span className="bg-secondary/50 px-2 py-0.5 rounded">{w.schedule_interval}</span>
-                <span className="flex items-center gap-1">
-                  <Activity className="w-3 h-3" /> Agent: {w.section_slug}
-                </span>
-              </div>
+              <div className="flex flex-1 flex-col gap-4 p-5">
+                <h3 className="font-serif text-2xl leading-tight tracking-tight text-foreground text-balance">
+                  {w.watch_topic}
+                </h3>
 
-              <div className="text-xs text-muted-foreground/70 mb-6 space-y-1">
-                <p>Created: {new Date(w.created_at).toLocaleString()}</p>
-                {w.last_run_at && <p>Last Run: {new Date(w.last_run_at).toLocaleString()}</p>}
-                {w.last_status && (
-                  <p>
-                    Last Status:{' '}
-                    <span className={w.last_status === 'failed' ? 'text-red-400' : 'text-green-400'}>
-                      {w.last_status}
-                    </span>
-                  </p>
-                )}
-                {w.last_error && <p className="text-red-400 truncate">Error: {w.last_error}</p>}
-                <div className="flex flex-wrap gap-1.5 pt-2">
-                  {w.delivery_channels?.email !== false && (
-                    <span className="text-[10px] px-2 py-0.5 rounded bg-secondary/60 text-muted-foreground">Email</span>
-                  )}
+                <div className="flex flex-wrap gap-1.5">
+                  <span className="tag">Agent · {w.section_slug}</span>
+                  {w.delivery_channels?.email !== false && <span className="tag">Email</span>}
                   {w.delivery_channels?.slack_webhook && (
-                    <span className="text-[10px] px-2 py-0.5 rounded bg-primary/15 text-primary">Slack Block Kit</span>
+                    <span className="tag tag-primary">Slack block kit</span>
                   )}
                   {w.delivery_channels?.webhook_url && (
-                    <span className="text-[10px] px-2 py-0.5 rounded bg-green-500/15 text-green-400">HMAC Webhook</span>
+                    <span className="tag tag-success">HMAC webhook</span>
                   )}
                 </div>
-              </div>
 
-              <div className="flex justify-between items-center border-t border-border/50 pt-4 mt-auto gap-2">
-                <div className="flex items-center gap-2">
+                <dl className="space-y-1.5 font-mono text-[11px] text-muted-foreground">
+                  <div className="flex justify-between gap-4">
+                    <dt className="uppercase tracking-[0.12em]">Created</dt>
+                    <dd className="text-right tabular-nums text-foreground/80">
+                      {new Date(w.created_at).toLocaleString()}
+                    </dd>
+                  </div>
+                  {w.last_run_at && (
+                    <div className="flex justify-between gap-4">
+                      <dt className="uppercase tracking-[0.12em]">Last run</dt>
+                      <dd className="text-right tabular-nums text-foreground/80">
+                        {new Date(w.last_run_at).toLocaleString()}
+                      </dd>
+                    </div>
+                  )}
+                  {w.last_status && (
+                    <div className="flex justify-between gap-4">
+                      <dt className="uppercase tracking-[0.12em]">Last status</dt>
+                      <dd
+                        className={clsx(
+                          'text-right',
+                          w.last_status === 'failed' ? 'text-destructive' : 'text-success'
+                        )}
+                      >
+                        {w.last_status}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+                {w.last_error && (
+                  <p className="truncate border border-destructive/40 bg-destructive/10 px-2.5 py-1.5 font-mono text-[10px] text-destructive">
+                    {w.last_error}
+                  </p>
+                )}
+
+                <div className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-4">
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => handleToggle(w.id)}
+                      className={clsx(
+                        'btn btn-ghost btn-sm',
+                        w.is_active ? 'text-primary hover:text-primary' : 'text-success hover:text-success'
+                      )}
+                    >
+                      {w.is_active ? (
+                        <Pause className="w-3.5 h-3.5" aria-hidden="true" />
+                      ) : (
+                        <Play className="w-3.5 h-3.5" aria-hidden="true" />
+                      )}
+                      {w.is_active ? 'Pause' : 'Resume'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleRunNow(w.id)}
+                      disabled={runningWatchId === w.id}
+                      className="btn btn-ghost btn-sm hover:text-primary"
+                    >
+                      {runningWatchId === w.id ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                      ) : (
+                        <Zap className="w-3.5 h-3.5" aria-hidden="true" />
+                      )}
+                      Run now
+                    </button>
+                  </div>
+
                   <button
-                    onClick={() => handleToggle(w.id)}
-                    className={clsx(
-                      'text-xs flex items-center gap-1.5 px-3 py-1.5 rounded transition-colors',
-                      w.is_active ? 'text-yellow-400 hover:bg-yellow-400/10' : 'text-green-400 hover:bg-green-400/10'
-                    )}
+                    type="button"
+                    onClick={() => handleDelete(w.id)}
+                    aria-label={`Delete watch ${w.watch_topic}`}
+                    className="btn btn-ghost btn-sm hover:text-destructive"
                   >
-                    {w.is_active ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                    {w.is_active ? 'Pause' : 'Resume'}
-                  </button>
-                  <button
-                    onClick={() => handleRunNow(w.id)}
-                    disabled={runningWatchId === w.id}
-                    className="text-xs flex items-center gap-1.5 px-3 py-1.5 rounded text-primary hover:bg-primary/10 transition-colors disabled:opacity-50"
-                  >
-                    {runningWatchId === w.id ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <Zap className="w-3.5 h-3.5" />
-                    )}
-                    Run Now
+                    <Trash2 className="w-3.5 h-3.5" aria-hidden="true" /> Delete
                   </button>
                 </div>
-
-                <button
-                  onClick={() => handleDelete(w.id)}
-                  className="text-xs flex items-center gap-1.5 px-3 py-1.5 rounded text-red-400/70 hover:text-red-400 hover:bg-red-400/10 transition-colors"
-                >
-                  <Trash2 className="w-3.5 h-3.5" /> Delete
-                </button>
               </div>
-            </div>
+            </article>
           ))}
         </div>
       )}

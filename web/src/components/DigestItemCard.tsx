@@ -1,6 +1,7 @@
 'use client';
 
 import { ExternalLink, ThumbsDown, ThumbsUp } from 'lucide-react';
+import clsx from 'clsx';
 import type { DigestItem } from '@/lib/api';
 import { VerifiedBadge } from '@/components/EvidenceDrawer';
 import { FormattedText } from '@/components/FormattedText';
@@ -17,71 +18,70 @@ export function DigestItemCard({
   onFeedback?: (rating: 'useful' | 'not_relevant') => void;
 }) {
   return (
-    <article className="glass-panel rounded-xl p-5 hover:border-primary/35 transition-colors space-y-3.5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2 min-w-0">
-          {item.source && (
-            <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-secondary text-muted-foreground">
-              {item.source.replace(/_/g, ' ')}
-            </span>
-          )}
-          <VerifiedBadge item={item} onInspect={onInspect} />
-        </div>
+    <article className="panel p-5 sm:p-6 space-y-4 transition-colors hover:border-border-strong">
+      <div className="flex flex-wrap items-center gap-2">
+        {item.source && <span className="tag">{item.source.replace(/_/g, ' ')}</span>}
+        <VerifiedBadge item={item} onInspect={onInspect} />
       </div>
 
       {item.title && (
-        <h3 className="text-base font-semibold text-foreground leading-snug prose-measure">
+        <h3 className="max-w-[60ch] font-serif text-xl leading-snug tracking-tight text-foreground text-balance">
           {item.title}
         </h3>
       )}
 
-      <FormattedText text={item.summary} />
+      <FormattedText
+        text={item.summary}
+        className="max-w-[68ch] space-y-2 text-sm leading-relaxed text-foreground/85"
+      />
 
       {item.impact_note && (
-        <div className="bg-primary/8 border border-primary/20 border-l-2 border-l-primary rounded-lg p-3.5">
-          <p className="text-[11px] font-bold text-primary mb-1 uppercase tracking-wider">
-            Why This Matters
-          </p>
+        <div className="border-t border-border-strong pt-4">
+          <p className="kicker mb-2">Why it matters</p>
           <FormattedText
             text={item.impact_note}
-            className="text-sm text-foreground/90 leading-relaxed prose-measure"
+            className="max-w-[68ch] space-y-2 text-sm leading-relaxed text-foreground/90"
           />
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border/60">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
         <a
           href={item.source_url || '#'}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-xs inline-flex items-center gap-1.5 text-primary hover:underline"
+          className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:text-primary"
         >
-          <ExternalLink className="w-3.5 h-3.5" /> View Primary Source
+          <ExternalLink className="w-3 h-3" /> Primary source
         </a>
 
         {onFeedback && (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={() => onFeedback('useful')}
-              className={`text-xs inline-flex items-center gap-1 px-2.5 py-1 rounded-md border transition-colors ${
+              aria-pressed={chosenRating === 'useful'}
+              className={clsx(
+                'btn btn-sm border',
                 chosenRating === 'useful'
-                  ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-                  : 'border-border text-muted-foreground hover:text-foreground hover:border-border/80'
-              }`}
+                  ? 'border-success/60 bg-success/10 text-success'
+                  : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground'
+              )}
             >
               <ThumbsUp className="w-3 h-3" /> Useful
             </button>
             <button
               type="button"
               onClick={() => onFeedback('not_relevant')}
-              className={`text-xs inline-flex items-center gap-1 px-2.5 py-1 rounded-md border transition-colors ${
+              aria-pressed={chosenRating === 'not_relevant'}
+              className={clsx(
+                'btn btn-sm border',
                 chosenRating === 'not_relevant'
-                  ? 'border-red-500/40 bg-red-500/15 text-red-300'
-                  : 'border-border text-muted-foreground hover:text-foreground hover:border-border/80'
-              }`}
+                  ? 'border-destructive/60 bg-destructive/10 text-destructive'
+                  : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground'
+              )}
             >
-              <ThumbsDown className="w-3 h-3" /> Not Relevant
+              <ThumbsDown className="w-3 h-3" /> Not relevant
             </button>
           </div>
         )}
