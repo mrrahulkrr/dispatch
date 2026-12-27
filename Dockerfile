@@ -16,5 +16,8 @@ RUN pip install --no-cache-dir -r backend-requirements.txt \
 COPY . .
 
 ENV PYTHONPATH=/app
+ENV PYTHONUNBUFFERED=1
 
 EXPOSE 8000
+
+CMD ["sh", "-c", "alembic upgrade head && uvicorn backend.api.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

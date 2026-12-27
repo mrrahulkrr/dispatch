@@ -1,0 +1,16 @@
+# Exclude local virtualenvs, JS deps, secrets, and git metadata from Docker image
+.git/
+.gitignore
+**/venv/
+**/.venv/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+web/node_modules/
+web/.next/
+.env
+.env.*
+!.env.example
+*.log
+*.db
+*.sqlite*
