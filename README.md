@@ -140,7 +140,8 @@ Edit `.env.local` with your database URL and API keys:
 | `GROQ_MODEL` | Optional | `openai/gpt-oss-20b` | Override Groq chat model |
 | `OPENROUTER_MODEL` | Optional | `nvidia/nemotron-3.5-lightning:free` | Override OpenRouter chat model |
 | `CORS_ALLOWED_ORIGINS` | Optional | `http://localhost:3000,http://127.0.0.1:3000,http://localhost:8501,http://127.0.0.1:8501` | Comma-separated allowed CORS origins |
-| `NEXT_PUBLIC_API_BASE_URL` | Optional | `http://127.0.0.1:8000` | FastAPI base URL used by Next.js |
+| `DISPATCH_ENGINE_URL` | Optional | `https://dispatch-1um0.onrender.com` | FastAPI engine targeted by the Next.js `/api/engine/*` proxy |
+| `NEXT_PUBLIC_API_BASE_URL` | Optional | — | Bypass the `/api/engine` proxy and call this FastAPI base URL directly from the browser (e.g. `http://127.0.0.1:8000` for a local backend) |
 | `CONGRESS_GOV_API_KEY` | Optional | `DEMO_KEY` | API key for Congress.gov (`govinfo.gov`) |
 | `REGULATIONS_GOV_API_KEY` | Optional | `DEMO_KEY` | API key for Regulations.gov |
 | `SEC_API_USER_AGENT` | Optional | `DispatchIntelligence contact@example.com` | User-Agent header required by SEC EDGAR |

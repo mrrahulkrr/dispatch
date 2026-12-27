@@ -1,7 +1,11 @@
 import axios from 'axios';
 
+// Calls go through the same-origin Next.js proxy (/api/engine), which forwards
+// to the hosted FastAPI engine at https://dispatch-1um0.onrender.com (override
+// with DISPATCH_ENGINE_URL). Set NEXT_PUBLIC_API_BASE_URL only to bypass the
+// proxy, e.g. when pointing at a local backend.
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || 'http://127.0.0.1:8000';
+  process.env.NEXT_PUBLIC_API_BASE_URL || '/api/engine';
 
 export const api = axios.create({
   baseURL: API_BASE_URL,

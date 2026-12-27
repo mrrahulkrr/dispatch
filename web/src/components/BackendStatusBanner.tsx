@@ -27,8 +27,8 @@ export function BackendStatusBanner() {
           Technical details
         </summary>
         <p className="mt-1.5 max-w-xl font-mono text-[11.5px]">
-          Waiting for {API_BASE_URL} · start it with{' '}
-          <code>uvicorn backend.api.main:app --port 8000</code>
+          Waiting for the hosted engine via {API_BASE_URL} · the Render service may be waking
+          up, so this retries automatically.
         </p>
       </details>
     </div>
