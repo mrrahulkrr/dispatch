@@ -8,25 +8,17 @@ import {
   submitFeedback,
   DigestDoc,
   DigestItem,
-  SourceSnapshot,
 } from '@/lib/api';
 import { useRegion } from '@/lib/region-context';
-import { DigestItemCard } from '@/components/DigestItemCard';
-import { EvidenceDrawer } from '@/components/EvidenceDrawer';
-import { FormattedText } from '@/components/FormattedText';
 import { HeroOnboarding } from '@/components/HeroOnboarding';
-import { RejectedDocsPanel } from '@/components/RejectedDocsPanel';
 import { TodayGreeting } from '@/components/TodayGreeting';
+import { WatchBriefing } from '@/components/WatchBriefing';
 
 export default function MyFeed() {
   const { region, regions } = useRegion();
   const [digests, setDigests] = useState<DigestDoc[]>([]);
   const [loading, setLoading] = useState(true);
   const [showGuide, setShowGuide] = useState(false);
-  const [inspected, setInspected] = useState<{
-    item: DigestItem;
-    snapshot?: SourceSnapshot | null;
-  } | null>(null);
   const [feedbackMap, setFeedbackMap] = useState<Record<string, 'useful' | 'not_relevant'>>({});
 
   const buildFeedbackMap = (
@@ -151,81 +143,15 @@ export default function MyFeed() {
         </div>
       )}
 
-      {topics.map(([topic, topicDigests]) => {
-        const topicItems = topicDigests.reduce(
-          (sum, d) => sum + (d.digest_draft?.length || 0),
-          0
-        );
-        return (
-          <section key={topic} className="space-y-5">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div className="space-y-2">
-                <p className="kicker">Your watch</p>
-                <h2 className="font-display text-[1.85rem] font-semibold leading-[1.05] tracking-[-0.03em] text-foreground text-balance sm:text-[2.1rem]">
-                  {topic}
-                </h2>
-              </div>
-              <span className="tag">
-                {topicItems} {topicItems === 1 ? 'item' : 'items'} today
-              </span>
-            </div>
-
-            {topicDigests.map((digest) => (
-              <div key={digest.id} className="space-y-4">
-                {digest.synthesis && (
-                  <article className="rounded-3xl bg-tint p-5 sm:p-6">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="font-display text-[15px] font-semibold text-primary">
-                        The short version
-                      </p>
-                      <div className="flex items-center gap-2 text-[12.5px] text-secondary-foreground/75">
-                        <span className="capitalize">{digest.section_slug.replace(/-/g, ' ')}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>
-                          {new Date(digest.delivered_at || digest.created_at).toLocaleDateString()}
-                        </span>
-                      </div>
-                    </div>
-                    <FormattedText
-                      text={digest.synthesis}
-                      className="mt-2.5 max-w-[68ch] space-y-3 text-[16.5px] leading-[1.65] text-foreground"
-                    />
-                  </article>
-                )}
-
-                {(digest.digest_draft || []).map((item, idx) => {
-                  const key = `${digest.id}:${idx}`;
-                  const docKey = item.id ? `${digest.id}:doc:${item.id}` : '';
-                  const chosen = feedbackMap[key] || (docKey ? feedbackMap[docKey] : undefined);
-                  const snap = item.id ? digest.source_snapshots?.[item.id] : null;
-                  return (
-                    <DigestItemCard
-                      key={idx}
-                      item={item}
-                      onInspect={() => setInspected({ item, snapshot: snap })}
-                      chosenRating={chosen}
-                      onFeedback={(rating) => handleFeedback(digest, item, idx, rating)}
-                    />
-                  );
-                })}
-
-                <RejectedDocsPanel
-                  docs={digest.rejected_docs}
-                  digestId={digest.id}
-                  watchTopic={digest.watch_topic}
-                  sectionSlug={digest.section_slug}
-                />
-              </div>
-            ))}
-          </section>
-        );
-      })}
-
-      <EvidenceDrawer
-        item={inspected?.item || null}
-        snapshot={inspected?.snapshot}
-        onClose={() => setInspected(null)}
-      />
+      {topics.map(([topic, topicDigests]) => (
+        <WatchBriefing
+          key={topic}
+          topic={topic}
+          digests={topicDigests}
+          feedbackMap={feedbackMap}
+          onFeedback={handleFeedback}
+        />
+      ))}
     </div>
   );
 }

@@ -230,6 +230,12 @@
   textarea.field {
     resize: vertical;
   }
+  /* Custom clear buttons replace the browser's native search cancel control. */
+  .field::-webkit-search-cancel-button,
+  .field::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+  }
 
   .btn {
     display: inline-flex;
