@@ -1,31 +1,24 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { ShieldCheck } from 'lucide-react';
 import {
   fetchFeed,
   fetchFeedback,
   submitFeedback,
   DigestDoc,
   DigestItem,
-  SourceSnapshot,
 } from '@/lib/api';
 import { useRegion } from '@/lib/region-context';
-import { DigestItemCard } from '@/components/DigestItemCard';
-import { EvidenceDrawer } from '@/components/EvidenceDrawer';
-import { FormattedText } from '@/components/FormattedText';
 import { HeroOnboarding } from '@/components/HeroOnboarding';
-import { RejectedDocsPanel } from '@/components/RejectedDocsPanel';
-import { HelpCircle, RefreshCw } from 'lucide-react';
+import { TodayGreeting } from '@/components/TodayGreeting';
+import { WatchBriefing } from '@/components/WatchBriefing';
 
 export default function MyFeed() {
-  const { region } = useRegion();
+  const { region, regions } = useRegion();
   const [digests, setDigests] = useState<DigestDoc[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showHero, setShowHero] = useState(false);
-  const [inspected, setInspected] = useState<{
-    item: DigestItem;
-    snapshot?: SourceSnapshot | null;
-  } | null>(null);
+  const [showGuide, setShowGuide] = useState(false);
   const [feedbackMap, setFeedbackMap] = useState<Record<string, 'useful' | 'not_relevant'>>({});
 
   const buildFeedbackMap = (
@@ -96,10 +89,12 @@ export default function MyFeed() {
 
   if (loading) {
     return (
-      <div className="max-w-4xl mx-auto space-y-4 pb-20">
-        <div className="h-10 w-56 rounded-lg bg-secondary/40 animate-pulse" />
-        <div className="h-44 rounded-2xl bg-secondary/30 animate-pulse" />
-        <div className="h-36 rounded-xl bg-secondary/25 animate-pulse" />
+      <div className="mx-auto max-w-4xl space-y-5 pb-24">
+        <div className="h-4 w-40 animate-pulse rounded-full bg-tint" />
+        <div className="h-12 w-80 animate-pulse rounded-2xl bg-tint" />
+        <div className="h-4 w-full max-w-xl animate-pulse rounded-full bg-tint/70" />
+        <div className="h-64 animate-pulse rounded-3xl border border-border bg-card" />
+        <div className="h-44 animate-pulse rounded-3xl border border-border bg-card" />
       </div>
     );
   }
@@ -110,104 +105,53 @@ export default function MyFeed() {
     return acc;
   }, {} as Record<string, DigestDoc[]>);
 
-  const hasDigests = Object.keys(groupedDigests).length > 0;
+  const topics = Object.entries(groupedDigests);
+  const hasDigests = topics.length > 0;
+  const itemsCount = digests.reduce((n, d) => n + (d.digest_draft?.length || 0), 0);
+  const claimsChecked = digests.reduce(
+    (n, d) =>
+      n + (d.digest_draft || []).reduce((m, it) => m + (it.verification?.verified_count || 0), 0),
+    0
+  );
+  const regionName = regions.find((r) => r.code === region)?.name ?? region;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 pb-20">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold glow-text text-foreground mb-1.5">My Feed</h1>
-          <p className="text-sm text-muted-foreground">
-            Verified intelligence briefings across your <strong className="text-foreground">{region}</strong> watches.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          {hasDigests && (
-            <button
-              type="button"
-              onClick={() => setShowHero((prev) => !prev)}
-              className="text-xs flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border hover:border-primary/40 text-muted-foreground hover:text-foreground transition-colors"
-            >
-              <HelpCircle className="w-3.5 h-3.5" />
-              {showHero ? 'Hide Overview' : 'How Dispatch Works'}
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => loadFeed(region)}
-            className="text-xs flex items-center gap-1.5 px-3 py-2 rounded-lg border border-border hover:border-primary/40 text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <RefreshCw className="w-3.5 h-3.5" /> Refresh
-          </button>
-        </div>
-      </header>
+    <div className="mx-auto max-w-4xl space-y-9 pb-24">
+      <TodayGreeting
+        regionName={regionName}
+        itemsCount={itemsCount}
+        claimsChecked={claimsChecked}
+        hasDigests={hasDigests}
+        guideOpen={showGuide}
+        onToggleGuide={() => setShowGuide((prev) => !prev)}
+        onRefresh={() => loadFeed(region)}
+      />
 
       <HeroOnboarding
-        region={region}
         hasDigests={hasDigests}
-        forceOpen={showHero}
-        onDismiss={() => setShowHero(false)}
+        forceOpen={showGuide || !hasDigests}
+        onDismiss={() => setShowGuide(false)}
       />
 
-      {hasDigests &&
-        Object.entries(groupedDigests).map(([topic, topicDigests]) => (
-          <section key={topic} className="space-y-4 pt-2">
-            <div className="flex items-center gap-2.5 border-b border-border/60 pb-2">
-              <div className="w-2 h-2 rounded-full bg-primary" />
-              <h2 className="text-lg font-semibold text-foreground">{topic}</h2>
-              <span className="text-xs text-muted-foreground px-2 py-0.5 rounded-full bg-secondary">
-                {topicDigests.reduce((sum, d) => sum + (d.digest_draft?.length || 0), 0)} items
-              </span>
-            </div>
+      {hasDigests && (
+        <div className="flex items-start gap-2.5 rounded-2xl bg-tint px-4 py-3.5 text-[13.5px] leading-relaxed text-secondary-foreground">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>
+            <strong className="font-semibold">Yellow means checked.</strong> Each item below was
+            matched word-for-word to its original document — open one to see the exact quote.
+          </span>
+        </div>
+      )}
 
-            {topicDigests.map((digest) => (
-              <div key={digest.id} className="space-y-4">
-                {digest.synthesis && (
-                  <div className="glass-panel rounded-xl p-5 border-l-4 border-l-primary">
-                    <div className="flex items-center justify-between gap-2 mb-2">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-primary">
-                        Executive Summary • {digest.section_slug}
-                      </p>
-                      <span className="text-[11px] text-muted-foreground">
-                        {new Date(digest.delivered_at || digest.created_at).toLocaleDateString()}
-                      </span>
-                    </div>
-                    <FormattedText text={digest.synthesis} />
-                  </div>
-                )}
-
-                {(digest.digest_draft || []).map((item, idx) => {
-                  const key = `${digest.id}:${idx}`;
-                  const docKey = item.id ? `${digest.id}:doc:${item.id}` : '';
-                  const chosen = feedbackMap[key] || (docKey ? feedbackMap[docKey] : undefined);
-                  const snap = item.id ? digest.source_snapshots?.[item.id] : null;
-                  return (
-                    <DigestItemCard
-                      key={idx}
-                      item={item}
-                      onInspect={() => setInspected({ item, snapshot: snap })}
-                      chosenRating={chosen}
-                      onFeedback={(rating) => handleFeedback(digest, item, idx, rating)}
-                    />
-                  );
-                })}
-
-                <RejectedDocsPanel
-                  docs={digest.rejected_docs}
-                  digestId={digest.id}
-                  watchTopic={digest.watch_topic}
-                  sectionSlug={digest.section_slug}
-                />
-              </div>
-            ))}
-          </section>
-        ))}
-
-      <EvidenceDrawer
-        item={inspected?.item || null}
-        snapshot={inspected?.snapshot}
-        onClose={() => setInspected(null)}
-      />
+      {topics.map(([topic, topicDigests]) => (
+        <WatchBriefing
+          key={topic}
+          topic={topic}
+          digests={topicDigests}
+          feedbackMap={feedbackMap}
+          onFeedback={handleFeedback}
+        />
+      ))}
     </div>
   );
 }

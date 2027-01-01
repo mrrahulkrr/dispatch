@@ -13,6 +13,7 @@ import {
 } from '@/lib/api';
 import { useRegion } from '@/lib/region-context';
 import { EvidenceDrawer, VerifiedBadge } from '@/components/EvidenceDrawer';
+import { PageHeader } from '@/components/PageHeader';
 import { RejectedDocsPanel } from '@/components/RejectedDocsPanel';
 import { CheckCircle, XCircle, Edit3, Loader2 } from 'lucide-react';
 
@@ -110,7 +111,7 @@ export default function HumanReviewQueue() {
   if (loading && pending.length === 0) {
     return (
       <div className="flex items-center justify-center h-full">
-        <Loader2 className="animate-spin w-8 h-8 text-primary" />
+        <Loader2 className="animate-spin w-8 h-8 text-primary" aria-hidden="true" />
       </div>
     );
   }
@@ -118,36 +119,40 @@ export default function HumanReviewQueue() {
   const activeRun = pending.find((p) => p.run_id === selectedRun);
 
   return (
-    <div className="max-w-4xl mx-auto pb-20">
-      <header className="mb-10">
-        <h1 className="text-3xl font-bold glow-text mb-2">✍️ Human Review Queue</h1>
-        <p className="text-muted-foreground">Verify claims, edit, and approve AI drafts before publication.</p>
-      </header>
+    <div className="mx-auto max-w-4xl pb-24">
+      <PageHeader
+        kicker="Needs your OK"
+        title="Review queue"
+        description="Drafts Dispatch paused for a human check. Read them over, tweak anything that reads off, then publish or pass."
+      />
 
       {pending.length === 0 ? (
-        <div className="glass-panel p-12 text-center rounded-xl border border-dashed border-border/60 space-y-3">
-          <CheckCircle className="w-10 h-10 text-emerald-400 mx-auto opacity-60" />
-          <h2 className="text-lg font-bold text-foreground">All caught up</h2>
-          <p className="text-sm text-muted-foreground max-w-md mx-auto">
-            No LangGraph checkpoints are currently paused for human review. Run a query in Research Station with review enabled to test HITL editing.
+        <div className="panel dx-rise flex flex-col items-center gap-3 rounded-3xl px-6 py-14 text-center">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-tint text-primary">
+            <CheckCircle className="h-7 w-7" aria-hidden="true" />
+          </span>
+          <h2 className="mt-1 font-display text-[1.9rem] font-semibold leading-tight tracking-[-0.03em] text-foreground">
+            You&apos;re all caught up
+          </h2>
+          <p className="max-w-md text-[14.5px] leading-relaxed text-muted-foreground">
+            Nothing is waiting for your OK. New drafts land here whenever a watch is set to ask
+            first.
           </p>
-          <div className="pt-2">
-            <Link
-              href="/research"
-              className="inline-flex items-center px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90"
-            >
-              Run a Research Briefing
-            </Link>
-          </div>
+          <Link href="/research" className="btn btn-primary mt-2">
+            Ask the desk for a briefing
+          </Link>
         </div>
       ) : (
         <div className="space-y-6">
-          <div className="glass-panel p-4 rounded-xl border border-border/50 flex flex-col sm:flex-row justify-between items-center gap-4">
-            <span className="font-medium text-foreground">{pending.length} Drafts Pending</span>
+          <div className="panel flex flex-col items-center justify-between gap-3 px-5 py-4 sm:flex-row">
+            <span className="kicker">
+              {pending.length} {pending.length === 1 ? 'draft' : 'drafts'} waiting
+            </span>
             <select
               value={selectedRun}
               onChange={(e) => setSelectedRun(e.target.value)}
-              className="bg-background/50 border border-border rounded-md px-3 py-2 text-foreground focus:outline-none focus:border-primary/50 w-full sm:w-auto"
+              aria-label="Select pending draft"
+              className="field w-full text-[13px] sm:w-auto sm:max-w-md"
             >
               {pending.map((p) => (
                 <option key={p.run_id} value={p.run_id}>
@@ -159,73 +164,93 @@ export default function HumanReviewQueue() {
 
           {draft && !draft._error ? (
             <div className="space-y-6">
-              <div className="flex flex-wrap justify-between items-center gap-4">
-                <h2 className="text-xl font-bold">Draft Content</h2>
-                <div className="flex gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="space-y-1.5">
+                  <p className="kicker">Your turn</p>
+                  <h2 className="font-display text-[1.85rem] font-semibold leading-none tracking-[-0.03em] text-foreground">
+                    {activeRun?.watch_topic || 'Draft ready for your check'}
+                  </h2>
+                </div>
+                <div className="flex flex-wrap gap-2">
                   <button
+                    type="button"
                     onClick={() => handleAction('reject')}
                     disabled={submitting}
-                    className="flex items-center gap-2 px-4 py-2 rounded-md font-medium bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors"
+                    className="btn btn-danger"
                   >
-                    <XCircle className="w-4 h-4" /> Reject
+                    <XCircle className="w-4 h-4" aria-hidden="true" /> Pass
                   </button>
                   <button
+                    type="button"
                     onClick={() => handleAction('edit')}
                     disabled={submitting}
-                    className="flex items-center gap-2 px-4 py-2 rounded-md font-medium bg-secondary text-foreground hover:bg-secondary/80 transition-colors"
+                    className="btn btn-outline"
                   >
-                    <Edit3 className="w-4 h-4" /> Save Edit &amp; Publish
+                    <Edit3 className="w-4 h-4" aria-hidden="true" /> Save edits &amp; publish
                   </button>
                   <button
+                    type="button"
                     onClick={() => handleAction('approve')}
                     disabled={submitting}
-                    className="flex items-center gap-2 px-6 py-2 rounded-md font-medium bg-green-500 text-black hover:bg-green-400 transition-colors"
+                    className="btn btn-success"
                   >
-                    {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
-                    Approve
+                    {submitting ? (
+                      <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                    ) : (
+                      <CheckCircle className="w-4 h-4" aria-hidden="true" />
+                    )}
+                    Approve &amp; publish
                   </button>
                 </div>
               </div>
 
-              <div className="glass-panel p-5 rounded-xl border border-border">
-                <p className="text-xs font-bold text-primary mb-2 uppercase tracking-wider">
-                  Executive Summary
-                </p>
+              <section className="panel overflow-hidden rounded-3xl">
+                <div className="panel-head">
+                  <span>The short version — click to edit</span>
+                  <span>Editable</span>
+                </div>
                 <textarea
+                  aria-label="The short version"
                   value={draft.synthesis || ''}
                   onChange={(e) => setDraft({ ...draft, synthesis: e.target.value })}
-                  className="w-full bg-transparent text-foreground leading-relaxed resize-y focus:outline-none min-h-[100px]"
+                  className="min-h-[120px] w-full resize-y bg-transparent p-5 text-[16.5px] leading-[1.65] text-foreground focus:outline-none focus:ring-2 focus:ring-inset focus:ring-mark sm:p-6"
                 />
-              </div>
+              </section>
 
               {draft.digest_draft?.map((item, idx) => {
                 const snap = item.id ? draft.source_snapshots?.[item.id] : null;
                 return (
-                  <div
+                  <section
                     key={idx}
-                    className="glass-panel p-5 rounded-xl border border-border focus-within:border-primary/50 transition-colors"
+                    className="panel space-y-4 p-5 transition-colors focus-within:border-border-strong sm:p-6"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                      {item.title && <h3 className="text-sm font-semibold text-primary">{item.title}</h3>}
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      {item.title && (
+                        <h3 className="max-w-[52ch] font-display text-[1.35rem] font-semibold leading-[1.2] tracking-[-0.02em] text-foreground text-balance">
+                          {item.title}
+                        </h3>
+                      )}
                       <VerifiedBadge
                         item={item}
                         onInspect={() => setInspected({ item, snapshot: snap })}
                       />
                     </div>
                     <textarea
+                      aria-label={item.title ? `${item.title} summary` : 'Item summary'}
                       value={item.summary}
                       onChange={(e) => handleEditSummary(idx, 'summary', e.target.value)}
-                      className="w-full bg-transparent text-foreground leading-relaxed resize-y focus:outline-none min-h-[100px]"
+                      className="min-h-[100px] w-full resize-y rounded-xl bg-well p-3.5 text-[14.5px] leading-[1.7] text-foreground focus:outline-none focus:ring-2 focus:ring-inset focus:ring-mark"
                     />
-                    <div className="bg-primary/5 rounded-lg p-4 mt-4 border border-primary/20">
-                      <p className="text-xs font-bold text-primary mb-2 uppercase tracking-wider">💡 Impact</p>
+                    <div>
+                      <p className="kicker mb-2">Why it matters</p>
                       <textarea
+                        aria-label={item.title ? `${item.title} impact` : 'Item impact note'}
                         value={item.impact_note}
                         onChange={(e) => handleEditSummary(idx, 'impact_note', e.target.value)}
-                        className="w-full bg-transparent text-sm text-foreground/90 resize-y focus:outline-none min-h-[60px]"
+                        className="min-h-[60px] w-full resize-y rounded-xl bg-well p-3.5 text-[14.5px] leading-[1.7] text-foreground focus:outline-none focus:ring-2 focus:ring-inset focus:ring-mark"
                       />
                     </div>
-                  </div>
+                  </section>
                 );
               })}
 
@@ -237,12 +262,15 @@ export default function HumanReviewQueue() {
               />
             </div>
           ) : draft?._error ? (
-            <div className="p-4 bg-red-500/10 text-red-400 rounded-xl border border-red-500/20">
-              Error fetching draft: {draft._error}
+            <div
+              role="alert"
+              className="rounded-2xl bg-rust-tint p-4 text-[13.5px] text-destructive"
+            >
+              We couldn&apos;t load this draft: {draft._error}
             </div>
           ) : (
             <div className="flex justify-center p-12">
-              <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+              <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" aria-hidden="true" />
             </div>
           )}
         </div>

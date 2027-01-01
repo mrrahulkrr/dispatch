@@ -12,8 +12,12 @@ import {
 } from '@/lib/api';
 import { useRegion } from '@/lib/region-context';
 import { VerifiedBadge } from '@/components/EvidenceDrawer';
+import { PageHeader } from '@/components/PageHeader';
 import { RejectedDocsPanel } from '@/components/RejectedDocsPanel';
-import { Wand2, Play, Plus, Loader2, CheckCircle2 } from 'lucide-react';
+import { Play, Plus, Loader2, CheckCircle2 } from 'lucide-react';
+import clsx from 'clsx';
+
+const fieldLabel = 'text-[13px] font-semibold text-foreground';
 
 export default function WatchStudioPage() {
   const { region, regions } = useRegion();
@@ -139,7 +143,7 @@ export default function WatchStudioPage() {
         summary_style: summaryStyle,
         default_topics: topics,
       });
-      setPublishSuccess(`Published live as slug "${res.slug}" in ${res.region}!`);
+      setPublishSuccess(`Published live as slug "${res.slug}" in ${res.region}.`);
       setName('');
       setDescription('');
       await loadData();
@@ -151,217 +155,261 @@ export default function WatchStudioPage() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto pb-20 space-y-8">
-      <header>
-        <h1 className="text-3xl font-bold glow-text mb-2 flex items-center gap-2">
-          <Wand2 className="w-7 h-7 text-primary" /> Watch Studio
-        </h1>
-        <p className="text-muted-foreground">
-          Compose custom intelligence agents from MCP tools, preview with a 5-doc dry run, and deploy live without restart.
-        </p>
-      </header>
+    <div className="mx-auto max-w-5xl space-y-10 pb-24">
+      <PageHeader
+        kicker="Watch studio · Build your own"
+        title="Watch studio"
+        description="For power users: put together your own source agent from our connectors, try it on a few documents, then make it available in every watch."
+      />
 
-      <form onSubmit={handlePublish} className="glass-panel p-6 rounded-xl border border-primary/25 space-y-5">
-        <h2 className="text-lg font-semibold text-foreground">Create Custom Intelligence Agent</h2>
+      <form onSubmit={handlePublish} className="panel overflow-hidden">
+        <div className="panel-head">
+          <span>Build a source agent</span>
+          <span>Goes live straight away</span>
+        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="space-y-5 p-5 sm:p-6">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="space-y-1.5">
+              <label htmlFor="agent-name" className={fieldLabel}>
+                Name your agent
+              </label>
+              <input
+                id="agent-name"
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="e.g. Semiconductor export radar"
+                className="field"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label htmlFor="agent-region" className={fieldLabel}>
+                Region
+              </label>
+              <select
+                id="agent-region"
+                value={agentRegion}
+                onChange={(e) => setAgentRegion(e.target.value)}
+                className="field"
+              >
+                {regions.map((r) => (
+                  <option key={r.code} value={r.code}>
+                    {r.flag} {r.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-1.5">
+              <label htmlFor="agent-topics" className={fieldLabel}>
+                Starter topics (comma-separated)
+              </label>
+              <input
+                id="agent-topics"
+                type="text"
+                value={defaultTopicsText}
+                onChange={(e) => setDefaultTopicsText(e.target.value)}
+                className="field"
+              />
+            </div>
+          </div>
+
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-muted-foreground">Agent Name</label>
+            <label htmlFor="agent-description" className={fieldLabel}>
+              What should this agent track?
+            </label>
             <input
+              id="agent-description"
               type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Semiconductor Export Radar"
-              className="w-full bg-background/50 border border-border rounded-md px-3 py-2 text-sm text-foreground"
-            />
-          </div>
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-muted-foreground">Region</label>
-            <select
-              value={agentRegion}
-              onChange={(e) => setAgentRegion(e.target.value)}
-              className="w-full bg-background/50 border border-border rounded-md px-3 py-2 text-sm text-foreground"
-            >
-              {regions.map((r) => (
-                <option key={r.code} value={r.code} className="bg-background">
-                  {r.flag} {r.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-muted-foreground">Default Topics (comma-separated)</label>
-            <input
-              type="text"
-              value={defaultTopicsText}
-              onChange={(e) => setDefaultTopicsText(e.target.value)}
-              className="w-full bg-background/50 border border-border rounded-md px-3 py-2 text-sm text-foreground"
-            />
-          </div>
-        </div>
-
-        <div className="space-y-1.5">
-          <label className="text-xs font-medium text-muted-foreground">Description</label>
-          <input
-            type="text"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="What filings, bills, or markets does this agent track?"
-            className="w-full bg-background/50 border border-border rounded-md px-3 py-2 text-sm text-foreground"
-          />
-        </div>
-
-        <div className="space-y-2">
-          <label className="text-xs font-medium text-muted-foreground">
-            MCP Data Connectors ({selectedTools.length} selected)
-          </label>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-            {tools.map((t) => {
-              const active = selectedTools.includes(t.name);
-              return (
-                <button
-                  key={t.name}
-                  type="button"
-                  onClick={() => toggleTool(t.name)}
-                  className={`text-left p-2.5 rounded-lg border text-xs transition-colors ${
-                    active
-                      ? 'border-primary bg-primary/15 text-foreground'
-                      : 'border-border/60 bg-background/30 text-muted-foreground hover:text-foreground'
-                  }`}
-                >
-                  <p className="font-mono font-semibold truncate">{t.name}</p>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-muted-foreground">Classification Prompt</label>
-            <textarea
-              value={classifyPrompt}
-              onChange={(e) => setClassifyPrompt(e.target.value)}
-              rows={3}
-              className="w-full bg-background/50 border border-border rounded-md px-3 py-2 text-xs text-foreground"
-            />
-          </div>
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-muted-foreground">Summary Style Instructions</label>
-            <textarea
-              value={summaryStyle}
-              onChange={(e) => setSummaryStyle(e.target.value)}
-              rows={3}
-              className="w-full bg-background/50 border border-border rounded-md px-3 py-2 text-xs text-foreground"
-            />
-          </div>
-        </div>
-
-        <div className="pt-2 border-t border-border/50 flex flex-col sm:flex-row gap-3 items-end justify-between">
-          <div className="flex-1 w-full sm:max-w-xs space-y-1">
-            <label className="text-xs text-muted-foreground">Dry-Run Test Topic</label>
-            <input
-              type="text"
-              value={testTopic}
-              onChange={(e) => setTestTopic(e.target.value)}
-              className="w-full bg-background/50 border border-border rounded-md px-3 py-2 text-xs text-foreground"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="What filings, bills, or markets should it follow?"
+              className="field"
             />
           </div>
 
-          <div className="flex gap-3">
-            <button
-              type="button"
-              onClick={handleDryRun}
-              disabled={runningDry}
-              className="px-4 py-2 rounded-md border border-primary/40 text-primary text-sm font-medium hover:bg-primary/10 flex items-center gap-2"
-            >
-              {runningDry ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
-              Test Dry-Run (5 docs)
-            </button>
-            <button
-              type="submit"
-              disabled={publishing}
-              className="px-5 py-2 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 flex items-center gap-2"
-            >
-              {publishing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
-              Publish Agent Live
-            </button>
-          </div>
-        </div>
+          <fieldset className="space-y-2">
+            <legend className={fieldLabel + ' mb-2'}>
+              Where it can search ({selectedTools.length} chosen)
+            </legend>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+              {tools.map((t) => {
+                const active = selectedTools.includes(t.name);
+                return (
+                  <button
+                    key={t.name}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => toggleTool(t.name)}
+                    className={clsx(
+                      'truncate rounded-full border px-3 py-2 text-left text-[12.5px] transition-colors',
+                      active
+                        ? 'border-transparent bg-primary font-semibold text-primary-foreground'
+                        : 'border-border bg-well text-muted-foreground hover:border-border-strong hover:text-foreground'
+                    )}
+                  >
+                    {t.name.replace(/^search_/, '')}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
 
-        {errorMsg && <p className="text-xs text-red-400">{errorMsg}</p>}
-        {publishSuccess && (
-          <p className="text-xs text-green-400 flex items-center gap-1.5">
-            <CheckCircle2 className="w-4 h-4" /> {publishSuccess}
-          </p>
-        )}
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="space-y-1.5">
+              <label htmlFor="agent-classify" className={fieldLabel}>
+                How it decides what&apos;s relevant
+              </label>
+              <textarea
+                id="agent-classify"
+                value={classifyPrompt}
+                onChange={(e) => setClassifyPrompt(e.target.value)}
+                rows={3}
+                className="field font-mono text-[12px] leading-relaxed"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label htmlFor="agent-summary" className={fieldLabel}>
+                How it should write the summary
+              </label>
+              <textarea
+                id="agent-summary"
+                value={summaryStyle}
+                onChange={(e) => setSummaryStyle(e.target.value)}
+                rows={3}
+                className="field font-mono text-[12px] leading-relaxed"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-4 border-t border-border pt-5 sm:flex-row sm:items-end sm:justify-between">
+            <div className="w-full space-y-1.5 sm:max-w-xs">
+              <label htmlFor="agent-test-topic" className={fieldLabel}>
+                Topic to test it with
+              </label>
+              <input
+                id="agent-test-topic"
+                type="text"
+                value={testTopic}
+                onChange={(e) => setTestTopic(e.target.value)}
+                className="field text-[13px]"
+              />
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={handleDryRun}
+                disabled={runningDry}
+                className="btn btn-outline"
+              >
+                {runningDry ? (
+                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Play className="w-4 h-4" aria-hidden="true" />
+                )}
+                Try a test run (5 documents)
+              </button>
+              <button type="submit" disabled={publishing} className="btn btn-primary">
+                {publishing ? (
+                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Plus className="w-4 h-4" aria-hidden="true" />
+                )}
+                Put it live
+              </button>
+            </div>
+          </div>
+
+          {errorMsg && (
+            <p role="alert" className="text-[13.5px] text-destructive">
+              {errorMsg}
+            </p>
+          )}
+          {publishSuccess && (
+            <p className="flex items-center gap-1.5 text-[13.5px] text-primary">
+              <CheckCircle2 className="w-4 h-4" aria-hidden="true" /> {publishSuccess}
+            </p>
+          )}
+        </div>
       </form>
 
       {dryRunResult && (
-        <div className="glass-panel p-6 rounded-xl border border-primary/30 space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-base font-bold text-primary">Dry-Run Preview Result (Not Persisted)</h3>
+        <section className="panel overflow-hidden">
+          <div className="panel-head">
+            <span>Test run preview · nothing is saved yet</span>
             {dryRunResult.telemetry && (
-              <span className="text-xs text-muted-foreground font-mono">
-                {dryRunResult.telemetry.total_tokens} tok • ${dryRunResult.telemetry.estimated_usd_cost.toFixed(5)}
+              <span className="font-normal tabular-nums">
+                {dryRunResult.telemetry.total_tokens} tokens · $
+                {dryRunResult.telemetry.estimated_usd_cost.toFixed(5)}
               </span>
             )}
           </div>
-          {dryRunResult.synthesis && (
-            <p className="text-sm text-foreground/90 leading-relaxed">{dryRunResult.synthesis}</p>
-          )}
-          {dryRunResult.digest_draft?.map((item, idx) => (
-            <div key={idx} className="p-4 rounded-lg bg-secondary/20 border border-border/50 space-y-2">
-              <div className="flex items-center justify-between">
-                <h4 className="font-semibold text-sm">{item.title}</h4>
-                <VerifiedBadge item={item} />
+          <div className="space-y-5 p-5 sm:p-6">
+            {dryRunResult.synthesis && (
+              <p className="max-w-[68ch] text-[16px] leading-[1.65] text-foreground">
+                {dryRunResult.synthesis}
+              </p>
+            )}
+            {dryRunResult.digest_draft?.map((item, idx) => (
+              <div key={idx} className="space-y-2 rounded-2xl bg-well p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h4 className="max-w-[52ch] font-display text-[1.2rem] font-semibold leading-snug tracking-[-0.02em] text-foreground text-balance">
+                    {item.title}
+                  </h4>
+                  <VerifiedBadge item={item} />
+                </div>
+                <p className="text-[13.5px] leading-relaxed text-foreground/85">{item.summary}</p>
               </div>
-              <p className="text-xs text-foreground/90">{item.summary}</p>
-            </div>
-          ))}
-          <RejectedDocsPanel
-            docs={dryRunResult.rejected_docs}
-            digestId="live"
-            watchTopic={testTopic}
-            sectionSlug="dry-run"
-          />
-        </div>
+            ))}
+            <RejectedDocsPanel
+              docs={dryRunResult.rejected_docs}
+              digestId="live"
+              watchTopic={testTopic}
+              sectionSlug="dry-run"
+            />
+          </div>
+        </section>
       )}
 
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-          Registered Agents ({agents.length})
-        </h2>
+      <section className="space-y-4">
+        <div className="flex items-end justify-between gap-4">
+          <div className="space-y-2">
+            <p className="kicker">Ready to use</p>
+            <h2 className="font-display text-[1.85rem] font-semibold leading-none tracking-[-0.03em] text-foreground">
+              Source agents
+            </h2>
+          </div>
+          <span className="tag tabular-nums">{agents.length}</span>
+        </div>
         {loading ? (
-          <Loader2 className="w-5 h-5 animate-spin text-primary" />
+          <Loader2 className="w-5 h-5 animate-spin text-primary" aria-hidden="true" />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {agents.map((a) => (
-              <div key={a.slug} className="glass-panel p-4 rounded-xl border border-border/60 space-y-2">
+              <article key={a.slug} className="panel space-y-3 p-5 sm:p-6">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-sm text-foreground">{a.name}</span>
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] px-2 py-0.5 rounded bg-secondary text-muted-foreground">
-                      {a.region}
-                    </span>
-                    <span
-                      className={`text-[10px] px-2 py-0.5 rounded ${
-                        a.is_builtin ? 'bg-zinc-500/20 text-zinc-300' : 'bg-primary/20 text-primary'
-                      }`}
-                    >
+                  <h3 className="font-display text-[1.25rem] font-semibold leading-tight tracking-[-0.02em] text-foreground">
+                    {a.name}
+                  </h3>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <span className="tag">{a.region}</span>
+                    <span className={`tag ${a.is_builtin ? '' : 'tag-primary'}`}>
                       {a.is_builtin ? 'Built-in' : 'Custom'}
                     </span>
                   </div>
                 </div>
-                <p className="text-xs text-muted-foreground">{a.description}</p>
-                <div className="flex flex-wrap gap-1 pt-1">
+                <p className="text-[13.5px] leading-relaxed text-muted-foreground">
+                  {a.description}
+                </p>
+                <div className="flex flex-wrap gap-1.5 border-t border-border pt-3">
                   {a.mcp_tools.map((t) => (
-                    <span key={t} className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-background/50 text-muted-foreground">
+                    <span key={t} className="tag">
                       {t}
                     </span>
                   ))}
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         )}

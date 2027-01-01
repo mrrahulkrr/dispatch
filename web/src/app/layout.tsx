@@ -1,7 +1,9 @@
-import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import type { Metadata, Viewport } from 'next';
+import { Bricolage_Grotesque, Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { Sidebar } from '@/components/Sidebar';
+import { DeskBar } from '@/components/DeskBar';
+import { BackendStatusBanner } from '@/components/BackendStatusBanner';
 import { RegionProvider } from '@/lib/region-context';
 
 const geistSans = Geist({
@@ -14,9 +16,19 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
+const bricolage = Bricolage_Grotesque({
+  variable: '--font-bricolage',
+  subsets: ['latin'],
+});
+
 export const metadata: Metadata = {
-  title: 'Dispatch | AI Intelligence Briefing',
-  description: 'Track and analyze regulatory, financial, and research intelligence.',
+  title: 'Dispatch — your verified morning brief',
+  description:
+    'Dispatch reads official filings and research, keeps what matters, and writes you a short brief where every claim is matched word-for-word to its source.',
+};
+
+export const viewport: Viewport = {
+  themeColor: '#f0f6f1',
 };
 
 export default function RootLayout({
@@ -25,15 +37,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className="bg-background">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen flex bg-background text-foreground`}
+        className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable} antialiased min-h-screen flex bg-background text-foreground`}
       >
         <RegionProvider>
           <Sidebar />
-          <main className="flex-1 flex flex-col h-screen overflow-hidden relative pt-14 lg:pt-0">
-            <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808010_1px,transparent_1px),linear-gradient(to_bottom,#80808010_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none"></div>
-            <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-8 relative z-10">
+          <main className="relative flex h-screen flex-1 flex-col overflow-hidden pt-14 lg:pt-0">
+            <DeskBar />
+            <div className="relative flex-1 overflow-y-auto px-4 pb-10 pt-6 sm:px-8 sm:pt-8">
+              <BackendStatusBanner />
               {children}
             </div>
           </main>

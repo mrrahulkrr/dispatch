@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import clsx from 'clsx';
 import { ChevronDown, ChevronUp, ExternalLink, Filter, RotateCcw, Check } from 'lucide-react';
 import { recoverRejectedDoc, type RejectedDoc } from '@/lib/api';
 
@@ -42,80 +43,89 @@ export function RejectedDocsPanel({
   };
 
   return (
-    <div className="glass-panel rounded-xl border border-border/60 overflow-hidden">
+    <section className="panel overflow-hidden">
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="w-full px-4 py-3 flex items-center justify-between text-xs text-muted-foreground hover:text-foreground hover:bg-secondary/20 transition-colors"
+        aria-expanded={open}
+        className="panel-head w-full text-left transition-colors hover:text-foreground"
       >
-        <span className="flex items-center gap-2 font-medium">
-          <Filter className="w-3.5 h-3.5 text-primary" />
-          Filtered Out ({docs.length} {docs.length === 1 ? 'doc' : 'docs'} rejected by pipeline)
+        <span className="flex items-center gap-2">
+          <Filter className="h-4 w-4 text-primary" aria-hidden="true" />
+          Also scanned — left out of this brief ({docs.length})
         </span>
-        {open ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+        {open ? (
+          <ChevronUp className="h-4 w-4" aria-hidden="true" />
+        ) : (
+          <ChevronDown className="h-4 w-4" aria-hidden="true" />
+        )}
       </button>
 
       {open && (
-        <div className="p-4 pt-2 space-y-2.5 border-t border-border/50">
-          {docs.map((doc, idx) => {
-            const recovered = Boolean(recoveredIds[doc.id]);
-            return (
-              <div
-                key={`${doc.id}-${idx}`}
-                className="p-3 rounded-lg bg-secondary/15 border border-border/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-              >
-                <div className="space-y-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-secondary text-muted-foreground">
-                      {doc.drop_stage}
-                    </span>
-                    {doc.similarity_score != null && (
-                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-primary/10 text-primary">
-                        sim: {doc.similarity_score.toFixed(3)}
+        <div>
+          <p className="px-5 pt-4 text-[13.5px] leading-relaxed text-muted-foreground">
+            Dispatch read these too. They didn&apos;t look relevant enough to include — if one was
+            a miss, bring it back and it will help tune what you see next time.
+          </p>
+          <div className="divide-y divide-border pt-2">
+            {docs.map((doc, idx) => {
+              const recovered = Boolean(recoveredIds[doc.id]);
+              return (
+                <div
+                  key={`${doc.id}-${idx}`}
+                  className="flex flex-col justify-between gap-3 px-5 py-4 sm:flex-row sm:items-center"
+                >
+                  <div className="min-w-0 space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="tag">{doc.drop_stage.replace(/_/g, ' ')}</span>
+                      <span className="text-[13.5px] font-semibold text-foreground">
+                        {doc.title}
                       </span>
-                    )}
-                    <span className="text-xs font-medium text-foreground truncate">{doc.title}</span>
+                    </div>
+                    <p className="text-[13px] leading-relaxed text-muted-foreground">
+                      {doc.reason}
+                    </p>
                   </div>
-                  <p className="text-[11px] text-muted-foreground">{doc.reason}</p>
-                </div>
 
-                <div className="flex items-center gap-3 shrink-0">
-                  {doc.url && (
-                    <a
-                      href={doc.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[11px] text-muted-foreground hover:text-primary inline-flex items-center gap-1"
-                    >
-                      <ExternalLink className="w-3 h-3" /> Link
-                    </a>
-                  )}
-                  <button
-                    type="button"
-                    disabled={recovered || submittingId === doc.id}
-                    onClick={() => handleRecover(doc)}
-                    className={`text-[11px] inline-flex items-center gap-1 px-2.5 py-1 rounded border transition-colors ${
-                      recovered
-                        ? 'border-green-500/40 bg-green-500/10 text-green-400'
-                        : 'border-primary/30 text-primary hover:bg-primary/10'
-                    }`}
-                  >
-                    {recovered ? (
-                      <>
-                        <Check className="w-3 h-3" /> Recovered
-                      </>
-                    ) : (
-                      <>
-                        <RotateCcw className="w-3 h-3" /> Recover False Negative
-                      </>
+                  <div className="flex shrink-0 items-center gap-2">
+                    {doc.url && (
+                      <a
+                        href={doc.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="link-quiet"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" /> View
+                      </a>
                     )}
-                  </button>
+                    <button
+                      type="button"
+                      disabled={recovered || submittingId === doc.id}
+                      onClick={() => handleRecover(doc)}
+                      className={clsx(
+                        'btn btn-sm',
+                        recovered
+                          ? 'border-transparent bg-primary text-primary-foreground'
+                          : 'btn-outline'
+                      )}
+                    >
+                      {recovered ? (
+                        <>
+                          <Check className="h-3.5 w-3.5" aria-hidden="true" /> Added back
+                        </>
+                      ) : (
+                        <>
+                          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Bring it back
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       )}
-    </div>
+    </section>
   );
 }

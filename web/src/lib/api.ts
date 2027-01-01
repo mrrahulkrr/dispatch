@@ -1,11 +1,23 @@
 import axios from 'axios';
 
+// Calls go through the same-origin Next.js proxy (/api/engine), which forwards
+// to the hosted FastAPI engine at https://dispatch-1um0.onrender.com (override
+// with DISPATCH_ENGINE_URL). Set NEXT_PUBLIC_API_BASE_URL only to bypass the
+// proxy, e.g. when pointing at a local backend.
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || 'http://127.0.0.1:8000';
+  process.env.NEXT_PUBLIC_API_BASE_URL || '/api/engine';
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
 });
+
+// The UI renders an offline state when the FastAPI service is unreachable, so
+// read failures are expected there and should not be reported as app errors.
+const logApiFailure = (label: string, err: unknown) => {
+  if (process.env.NODE_ENV === 'development') {
+    console.warn(`[dispatch] ${label}`, err);
+  }
+};
 
 export interface RegionAgentSummary {
   slug: string;
@@ -292,7 +304,7 @@ export const fetchRegions = async (): Promise<RegionInfo[]> => {
     const res = await api.get('/regions');
     return res.data;
   } catch (err) {
-    console.error('Error fetching regions:', err);
+    logApiFailure('Error fetching regions:', err);
     return [];
   }
 };
@@ -302,7 +314,7 @@ export const fetchWatches = async (): Promise<ScheduledRun[]> => {
     const res = await api.get('/watches');
     return res.data;
   } catch (err) {
-    console.error('Error fetching watches:', err);
+    logApiFailure('Error fetching watches:', err);
     return [];
   }
 };
@@ -364,7 +376,7 @@ export const fetchSections = async (region: string): Promise<Section[]> => {
     const res = await api.get('/sections', { params: { region } });
     return res.data;
   } catch (err) {
-    console.error('Error fetching sections:', err);
+    logApiFailure('Error fetching sections:', err);
     return [];
   }
 };
@@ -374,7 +386,7 @@ export const fetchFeed = async (region: string): Promise<DigestDoc[]> => {
     const res = await api.get('/digests', { params: { region } });
     return res.data;
   } catch (err) {
-    console.error('Error fetching feed:', err);
+    logApiFailure('Error fetching feed:', err);
     return [];
   }
 };
@@ -384,7 +396,7 @@ export const fetchPendingDrafts = async (): Promise<PendingDraft[]> => {
     const res = await api.get('/drafts/pending');
     return res.data;
   } catch (err) {
-    console.error('Error fetching pending drafts:', err);
+    logApiFailure('Error fetching pending drafts:', err);
     return [];
   }
 };
